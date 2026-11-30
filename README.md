@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/sourcentis/deming/ci.yaml?style=flat-square&label=CI)](https://github.com/sourcentis/deming/actions/workflows/ci.yaml)
 [![Docker](https://img.shields.io/github/actions/workflow/status/sourcentis/deming/docker.yaml?style=flat-square&label=Docker)](https://github.com/sourcentis/deming/actions/workflows/docker.yaml)
 
-- Read this in other languages: 🇫🇷 [Français](README.fr.md)
+- Read this in other languages: 🇫🇷 [Français](README.fr.md) | 🇹🇷 [Türkçe](README.tr.md)
 
 ## :rocket: Introduction
 
