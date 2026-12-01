@@ -33,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   it in the settings.
 - AI agent: auditees can no longer run an analysis nor see the saved
   analyses, like auditors.
+- Search: the controls found are sorted by title, clause and plan date instead
+  of newest first; the scope is shown between dashes only when it is filled.
 
 ### Fixed
 
