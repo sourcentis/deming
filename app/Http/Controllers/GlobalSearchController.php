@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class GlobalSearchController extends Controller
@@ -66,8 +67,20 @@ class GlobalSearchController extends Controller
                 }
             });
 
-            // newest first
-            $query->orderBy('id', 'desc');
+            if ($model === \App\Models\Measure::class) {
+                // Controls sorted by title, clause and plan date
+                $query->orderBy('measures.name')
+                    ->orderBy(
+                        DB::table('controls')
+                            ->join('control_measure', 'control_measure.control_id', '=', 'controls.id')
+                            ->whereColumn('control_measure.measure_id', 'measures.id')
+                            ->selectRaw('MIN(controls.clause)')
+                    )
+                    ->orderBy('measures.plan_date');
+            } else {
+                // newest first
+                $query->orderBy('id', 'desc');
+            }
             $results = $query->take(20)->get();
 
             foreach ($results as $result) {
