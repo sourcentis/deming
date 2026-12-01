@@ -513,9 +513,10 @@ return [
             'status'              => 'Treatment status',
             'status_comment'      => 'Status comment',
             'controls'            => 'Linked controls',
-            'controls_hint'       => 'Required when status = Mitigated',
+            'controls_hint'       => 'Required when status = :status',
             'action_plan'         => 'Linked action plans',
-            'actions_hint'        => 'Required when status = Not accepted (optional for Reduction in MONARC mode)',
+            'actions_hint'        => 'Required when status = :status',
+            'actions_hint_monarc' => 'Required when status = :status (optional when status = :optional)',
 
             // Planning
             'review_frequency'    => 'Review frequency',

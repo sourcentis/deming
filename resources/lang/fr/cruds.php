@@ -512,9 +512,10 @@ return [
             'status'              => 'Statut de traitement',
             'status_comment'      => 'Commentaire statut',
             'controls'            => 'Mesures liées',
-            'controls_hint'       => 'Mesure nécessaire si statut = Mitigé',
+            'controls_hint'       => 'Mesure nécessaire si statut = :status',
             'action_plan'         => 'Plans d\'action liés',
-            'actions_hint'        => 'Requis si statut = Non accepté (facultatif pour Réduction en mode MONARC)',
+            'actions_hint'        => 'Requis si statut = :status',
+            'actions_hint_monarc' => 'Requis si statut = :status (facultatif si statut = :optional)',
 
             // Planification
             'review_frequency'    => 'Fréquence de revue',

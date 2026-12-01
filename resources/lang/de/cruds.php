@@ -513,9 +513,10 @@ return [
             'status' => 'Behandlungsstatus',
             'status_comment' => 'Kommentar Status',
             'controls' => 'Verknüpfte Maßnahmen',
-            'controls_hint' => 'Erforderlich bei Status = Gemindert',
+            'controls_hint' => 'Erforderlich bei Status = :status',
             'action_plan' => 'Verknüpfte Aktionspläne',
-            'actions_hint' => 'Erforderlich bei Status = Nicht akzeptiert (optional bei Minderung im MONARC-Modus)',
+            'actions_hint' => 'Erforderlich bei Status = :status',
+            'actions_hint_monarc' => 'Erforderlich bei Status = :status (optional bei Status = :optional)',
 
             // Planung
             'review_frequency' => 'Üprf.-Häufgkt.',

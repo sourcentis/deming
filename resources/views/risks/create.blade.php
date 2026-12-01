@@ -190,7 +190,6 @@
                 <div class="row">
                     <div class="col-lg-1 col-md-2">
                         <strong>{{ trans("cruds.risk.fields.controls") }}</strong>
-                        <br><small class="text-muted">{{ trans('cruds.risk.fields.controls_hint') }}</small>
                     </div>
                     <div class="col-lg-11 col-md-10">
                         <select class="form-select select2" name="control_ids[]" multiple>
@@ -201,6 +200,7 @@
                                 </option>
                             @endforeach
                         </select>
+                        <small class="text-muted">{{ trans('cruds.risk.fields.controls_hint', ['status' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_MITIGATED)]) }}</small>
                     </div>
                 </div>
             </div>
@@ -210,7 +210,6 @@
                 <div class="row">
                     <div class="col-lg-1 col-md-2">
                         <strong>{{ trans("cruds.risk.fields.action_plan") }}</strong>
-                        <br><small class="text-muted">{{ trans('cruds.risk.fields.actions_hint') }}</small>
                     </div>
                     <div class="col-lg-11 col-md-10">
                         <select class="form-select select2" name="action_ids[]" multiple>
@@ -221,6 +220,11 @@
                                 </option>
                             @endforeach
                         </select>
+                        <small class="text-muted">@if ($scoringConfig->usesMonarc())
+                            {{ trans('cruds.risk.fields.actions_hint_monarc', ['status' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_NOT_ACCEPTED), 'optional' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_MITIGATED)]) }}
+                        @else
+                            {{ trans('cruds.risk.fields.actions_hint', ['status' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_NOT_ACCEPTED)]) }}
+                        @endif</small>
                     </div>
                 </div>
             </div>
