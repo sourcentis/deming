@@ -14,7 +14,7 @@
 	@elseif ($result['model']==='App\\Models\\Measure')
 	   	<b>{{ trans("cruds.measure.title_singular")}}</b> -
         {{ $result["name"] }}
-        @if ($result["scope"]!==null)
+        @if (filled($result["scope"]))
         - {{ $result["scope"] }} -
         @endif
         <a href="/bob/show/{{ $result['id'] }}">{{ $result["plan_date"] }}</a>
