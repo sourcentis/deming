@@ -513,9 +513,10 @@ return [
             'status'              => 'Estado del tratamiento',
             'status_comment'      => 'Comentario sobre el estado',
             'controls'            => 'Controles vinculados',
-            'controls_hint'       => 'Obligatorio si el estado es Mitigado',
+            'controls_hint'       => 'Obligatorio si el estado es :status',
             'action_plan'         => 'Planes de acción vinculados',
-            'actions_hint'        => 'Obligatorio si el estado es No aceptado (opcional para Reducción en modo MONARC)',
+            'actions_hint'        => 'Obligatorio si el estado es :status',
+            'actions_hint_monarc' => 'Obligatorio si el estado es :status (opcional si el estado es :optional)',
 
             // Planning
             'review_frequency'    => 'Frecuencia de revisión',

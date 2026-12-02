@@ -531,3 +531,30 @@ test('residual_risk négatif est rejeté', function () {
 
     $this->assertDatabaseMissing('risks', ['name' => 'Residual risk negative']);
 });
+
+test('the field descriptions name the statuses of the Deming scoring', function () {
+    $risk = Risk::factory()->create();
+
+    foreach (['/risk/create', "/risk/edit/{$risk->id}"] as $url) {
+        $this->actingAs($this->admin)->get($url)
+            ->assertOk()
+            ->assertSee(trans('cruds.risk.fields.controls_hint', ['status' => trans('cruds.risk.status.mitigated')]))
+            ->assertSee(trans('cruds.risk.fields.actions_hint', ['status' => trans('cruds.risk.status.not_accepted')]));
+    }
+});
+
+test('MONARC actif : the field descriptions name the MONARC treatments', function () {
+    activateMonarcScoringConfig();
+    $risk = Risk::factory()->create();
+
+    foreach (['/risk/create', "/risk/edit/{$risk->id}"] as $url) {
+        $this->actingAs($this->admin)->get($url)
+            ->assertOk()
+            ->assertSee(trans('cruds.risk.fields.controls_hint', ['status' => trans('cruds.risk.status_monarc.reduction')]))
+            ->assertSee(trans('cruds.risk.fields.actions_hint_monarc', [
+                'status'   => trans('cruds.risk.status_monarc.denied'),
+                'optional' => trans('cruds.risk.status_monarc.reduction'),
+            ]))
+            ->assertDontSee(trans('cruds.risk.status.mitigated'));
+    }
+});

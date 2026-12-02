@@ -255,7 +255,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <small class="text-muted">{{ trans('cruds.risk.fields.controls_hint') }}</small>
+                        <small class="text-muted">{{ trans('cruds.risk.fields.controls_hint', ['status' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_MITIGATED)]) }}</small>
                     </div>
                 </div>
             </div>
@@ -279,7 +279,11 @@
                                 </option>
                             @endforeach
                         </select>
-                        <small class="text-muted">{{ trans('cruds.risk.fields.actions_hint') }}</small>
+                        <small class="text-muted">@if ($scoringConfig->usesMonarc())
+                            {{ trans('cruds.risk.fields.actions_hint_monarc', ['status' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_NOT_ACCEPTED), 'optional' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_MITIGATED)]) }}
+                        @else
+                            {{ trans('cruds.risk.fields.actions_hint', ['status' => \App\Models\Risk::statusLabel(\App\Models\Risk::STATUS_NOT_ACCEPTED)]) }}
+                        @endif</small>
                     </div>
                 </div>
             </div>
