@@ -53,6 +53,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Controls: a user assigned to a control through a group can download its
   evidence, and delete it while the control is not realised, which were refused
   with a 403 error.
+- Security: the evidence of a control is deleted with a `DELETE` request that
+  carries the CSRF token, instead of a `GET` request that another site could
+  trigger for a logged-in user.
 - Markdown editor: the toolbar icons (bold, italic, lists...) are displayed
   again, with Bootstrap Icons, since Font Awesome is no longer loaded from a
   CDN (#782).

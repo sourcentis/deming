@@ -274,7 +274,7 @@ const myDropzone = new Dropzone("div#dropzoneFileUpload", {
 	            headers: {
 	              'X-CSRF-TOKEN': '{{csrf_token()}}'
 	               },
-	            type: 'GET',
+	            type: 'DELETE',
 	            url: '/doc/delete/'+file.id,
 	            success: function (data) {
 	                console.log("File has been successfully removed");
@@ -284,7 +284,6 @@ const myDropzone = new Dropzone("div#dropzoneFileUpload", {
 	                console.log(e);
 	            	}
 	            });
-	            // console.log('{{ url( "/doc/delete" ) }}'+"/"+file.id+']');
 	            var fileRef;
 	            return (fileRef = file.previewElement) != null ?
 	            fileRef.parentNode.removeChild(file.previewElement) : void 0;

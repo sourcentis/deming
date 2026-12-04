@@ -160,7 +160,7 @@ test('delete is allowed to an auditee assigned to the control through a group', 
     $group->users()->attach($auditee->id);
     $this->measure->groups()->attach($group->id);
 
-    $this->actingAs($auditee)->get("/doc/delete/{$document->id}")->assertStatus(200);
+    $this->actingAs($auditee)->delete("/doc/delete/{$document->id}")->assertStatus(200);
 
     $this->assertDatabaseMissing('documents', ['id' => $document->id]);
     expect(file_exists(storage_path('docs/' . $document->id)))->toBeFalse();
@@ -171,7 +171,7 @@ test('delete is allowed to an auditee assigned to the control directly', functio
     $auditee = User::factory()->auditee()->create();
     $this->measure->users()->attach($auditee->id);
 
-    $this->actingAs($auditee)->get("/doc/delete/{$document->id}")->assertStatus(200);
+    $this->actingAs($auditee)->delete("/doc/delete/{$document->id}")->assertStatus(200);
 
     $this->assertDatabaseMissing('documents', ['id' => $document->id]);
 });
@@ -180,7 +180,7 @@ test('delete is forbidden to an auditee not assigned to the control', function (
     $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
 
     $this->actingAs(User::factory()->auditee()->create())
-        ->get("/doc/delete/{$document->id}")
+        ->delete("/doc/delete/{$document->id}")
         ->assertStatus(403);
 
     $this->assertDatabaseHas('documents', ['id' => $document->id]);
@@ -194,7 +194,15 @@ test('delete is forbidden to an assigned auditee once the control is realised', 
     $group->users()->attach($auditee->id);
     $measure->groups()->attach($group->id);
 
-    $this->actingAs($auditee)->get("/doc/delete/{$document->id}")->assertStatus(403);
+    $this->actingAs($auditee)->delete("/doc/delete/{$document->id}")->assertStatus(403);
+
+    $this->assertDatabaseHas('documents', ['id' => $document->id]);
+});
+
+test('delete refuses a GET request', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+
+    $this->actingAs($this->admin)->get("/doc/delete/{$document->id}")->assertStatus(405);
 
     $this->assertDatabaseHas('documents', ['id' => $document->id]);
 });
