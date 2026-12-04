@@ -103,13 +103,10 @@ class DocumentController extends Controller
         // Document not found
         abort_if($document === null, Response::HTTP_NOT_FOUND, '404 Not Found');
 
-        // May get documents from assigned measures only, unless seeing all data
+        // May get documents from the measures the user can see: assigned
+        // directly or through a group, unless seeing all data
         abort_if(
-            (!Auth::user()->seesAllData()) &&
-            ! DB::table('measure_user')
-                ->where('user_id', Auth::user()->id)
-                ->where('measure_id', $document->measure_id)
-                ->exists(),
+            ! Measure::isViewableBy(Auth::user(), $document->measure_id),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );
@@ -276,16 +273,14 @@ class DocumentController extends Controller
                 );
         }
 
-        // May delete documents from assigned measures when not yet realised,
-        // unless seeing all data
+        // May delete documents from the measures assigned directly or through
+        // a group when not yet realised, unless seeing all data
         abort_if(
             (!Auth::user()->seesAllData()) &&
-            ! DB::table('measure_user')
-                ->where('user_id', Auth::user()->id)
-                ->where('measure_id', $document->measure_id)
-                ->leftjoin('measures', 'measures.id', '=', 'measure_user.measure_id')
-                ->whereNull('measures.realisation_date')
-                ->exists(),
+            ! (
+                Measure::isViewableBy(Auth::user(), $document->measure_id) &&
+                Measure::whereKey($document->measure_id)->whereNull('realisation_date')->exists()
+            ),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );

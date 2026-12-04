@@ -125,3 +125,76 @@ test('document icon depends on the extension', function () {
         ->and($icon('archive.7z'))->toBe('bi-file-earmark-zip')
         ->and($icon('noextension'))->toBe('bi-file-earmark');
 });
+
+test('download is allowed to an auditee assigned to the control through a group', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    $auditee = User::factory()->auditee()->create();
+    $group = \App\Models\UserGroup::factory()->create();
+    $group->users()->attach($auditee->id);
+    $this->measure->groups()->attach($group->id);
+
+    $this->actingAs($auditee)->get("/doc/show/{$document->id}")->assertStatus(200);
+    $this->actingAs($auditee)->get("/doc/preview/{$document->id}")->assertStatus(200);
+});
+
+test('download is allowed to an auditee assigned to the control directly', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    $auditee = User::factory()->auditee()->create();
+    $this->measure->users()->attach($auditee->id);
+
+    $this->actingAs($auditee)->get("/doc/show/{$document->id}")->assertStatus(200);
+});
+
+test('download is forbidden to an auditee not assigned to the control', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+
+    $this->actingAs(User::factory()->auditee()->create())
+        ->get("/doc/show/{$document->id}")
+        ->assertStatus(403);
+});
+
+test('delete is allowed to an auditee assigned to the control through a group', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    $auditee = User::factory()->auditee()->create();
+    $group = \App\Models\UserGroup::factory()->create();
+    $group->users()->attach($auditee->id);
+    $this->measure->groups()->attach($group->id);
+
+    $this->actingAs($auditee)->get("/doc/delete/{$document->id}")->assertStatus(200);
+
+    $this->assertDatabaseMissing('documents', ['id' => $document->id]);
+    expect(file_exists(storage_path('docs/' . $document->id)))->toBeFalse();
+});
+
+test('delete is allowed to an auditee assigned to the control directly', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    $auditee = User::factory()->auditee()->create();
+    $this->measure->users()->attach($auditee->id);
+
+    $this->actingAs($auditee)->get("/doc/delete/{$document->id}")->assertStatus(200);
+
+    $this->assertDatabaseMissing('documents', ['id' => $document->id]);
+});
+
+test('delete is forbidden to an auditee not assigned to the control', function () {
+    $document = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+
+    $this->actingAs(User::factory()->auditee()->create())
+        ->get("/doc/delete/{$document->id}")
+        ->assertStatus(403);
+
+    $this->assertDatabaseHas('documents', ['id' => $document->id]);
+});
+
+test('delete is forbidden to an assigned auditee once the control is realised', function () {
+    $measure = Measure::factory()->done()->create();
+    $document = storeDocument($measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    $auditee = User::factory()->auditee()->create();
+    $group = \App\Models\UserGroup::factory()->create();
+    $group->users()->attach($auditee->id);
+    $measure->groups()->attach($group->id);
+
+    $this->actingAs($auditee)->get("/doc/delete/{$document->id}")->assertStatus(403);
+
+    $this->assertDatabaseHas('documents', ['id' => $document->id]);
+});
