@@ -33,14 +33,14 @@
     		<div class="col-lg-1 col-md-2">
         		<strong>{{ trans('cruds.measure.fields.name') }}</strong>
         	</div>
-    		<div class="col-lg-4 col-md-5">
+    		<div class="col-lg-6 col-md-{{ $measure->scope!==null ? 5 : 10 }}">
         		{{ $measure->name }}
     		</div>
             @if ($measure->scope!==null)
     		<div class="col-lg-1 col-md-2 text-md-end">
         		<strong>{{ trans("cruds.measure.fields.scope") }}</strong>
         	</div>
-    		<div class="col-lg-1 col-md-2">
+    		<div class="col-lg-2 col-md-3">
                 <a href="/bob/index?scope={{ $measure->scope }}">
     			{{ $measure->scope }}
                 </a>
