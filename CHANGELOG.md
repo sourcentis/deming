@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Controls and actions: the scope is shown in the same column on every page
   (show, plan, make, create, edit, close) and its value takes two columns
   instead of one, so a long scope is no longer cut.
+- Actions: the due date and close date fields are wider on the create, edit
+  and close pages, so the whole date is visible.
 
 ### Fixed
 

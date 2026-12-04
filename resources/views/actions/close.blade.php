@@ -127,10 +127,10 @@ form, table {
                     <option value="2" {{ $action->status==2 ? 'selected' : '' }}>{{ trans('cruds.action.fields.status_rejected') }}</option>
                 </select>
             </div>
-            <div class="col-md-6 col-lg-3 text-md-end">
+            <div class="col-md-3 col-lg-3 text-md-end">
                 <strong>{{ trans('cruds.action.fields.close_date') }}</strong>
 	    	</div>
-            <div class="col-md-2 col-lg-2 col-xl-1">
+            <div class="col-md-3 col-lg-2">
                 <input class="form-control" type="date"
                     name="close_date"
                     value="{{$action->close_date}}"

@@ -41,7 +41,7 @@ form, table {
                 <div class="col-md-2 col-lg-1 text-md-end">
                     <strong>{{ trans('cruds.action.fields.due_date') }}</strong>
                 </div>
-                <div class="col-md-2 col-lg-2 col-xl-1">
+                <div class="col-md-3 col-lg-2">
                         <input class="form-control" type="date"
                             name="due_date"
                             value="{{ old('due_date') }}"/>
