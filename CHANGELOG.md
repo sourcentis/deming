@@ -35,6 +35,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   analyses, like auditors.
 - Search: the controls found are sorted by title, clause and plan date instead
   of newest first; the scope is shown between dashes only when it is filled.
+- Controls and actions: the scope is shown in the same column on every page
+  (show, plan, make, create, edit, close) and its value takes two columns
+  instead of one, so a long scope is no longer cut.
 
 ### Fixed
 

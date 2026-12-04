@@ -46,12 +46,13 @@
 				{{ $measure->name }}
 			</div>
 			@else
-    		<div class="col-lg-5 col-md-5">
+    		<div class="col-lg-6 col-md-5">
 				{{ $measure->name }}
 			</div>
-            <div class="col-md-4 col-lg-2">
+    		<div class="col-lg-1 col-md-2 text-md-end">
 	    		<strong>{{ trans("cruds.measure.fields.scope") }}</strong>
-	    		&nbsp;
+	    	</div>
+    		<div class="col-lg-2 col-md-3">
     			{{ $measure->scope }}
     		</div>
             @endif

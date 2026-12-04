@@ -76,7 +76,7 @@ form, table {
 	    		<div class="col-md-2 col-lg-1">
 		    		<strong>{{ trans('cruds.action.fields.name') }}</strong>
 		    	</div>
-                <div class="col-md-10 col-lg-5">
+                <div class="col-md-{{ $action->scope!==null ? 5 : 10 }} col-lg-6">
                     @if ($action->control_id!==null)
                     <a href="/bob/show/{{ $action->control_id }}">
 					    {{ $action->name }}
@@ -86,9 +86,10 @@ form, table {
                     @endif
 				</div>
                 @if ($action->scope!==null)
-                <div class="col-md-4 col-lg-2">
+                <div class="col-md-2 col-lg-1 text-md-end">
 		    		<strong>{{ trans("cruds.measure.fields.scope") }}</strong>
-		    		&nbsp;
+	    		</div>
+                <div class="col-md-3 col-lg-2">
 	    			{{ $action->scope }}
 	    		</div>
                 @endif
