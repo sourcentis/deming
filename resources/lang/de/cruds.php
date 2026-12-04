@@ -190,6 +190,12 @@ return [
         'description' => 'Beschreibung',
         'list' => 'Liste der Dokumente',
         'index' => 'Dokumente',
+        'integrity' => [
+            'missing' => 'Datei fehlt',
+            'missing_hint' => 'Die Datei dieses Nachweises befindet sich nicht mehr im Dokumentenspeicher.',
+            'altered' => 'Datei verändert',
+            'altered_hint' => 'Der Inhalt der Datei stimmt nicht mehr mit dem beim Hochladen gespeicherten Inhalt überein.',
+        ],
         'fields' => [
             'name' => 'Name',
             'control' => 'Kontrolle',

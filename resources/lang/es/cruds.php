@@ -189,6 +189,12 @@ return [
         'description' => 'Descripción',
         'list' => 'Lista de documentos',
         'index' => 'Documentos',
+        'integrity' => [
+            'missing' => 'Archivo ausente',
+            'missing_hint' => 'El archivo de esta evidencia ya no está en el almacenamiento de documentos.',
+            'altered' => 'Archivo modificado',
+            'altered_hint' => 'El contenido del archivo ya no corresponde al registrado cuando se envió.',
+        ],
         'fields' => [
              'name' => 'Nombre',
              'control' => 'Medición',

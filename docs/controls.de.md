@@ -45,7 +45,8 @@ Diese Ansicht enthält die Informationen einer Kontrolle:
 
 * die Nachweise: eine Miniaturansicht für jedes Bild und ein Symbol je nach Typ für die anderen Dokumente,
   mit ihrer Größe und ihrem Datum. Ein Klick auf ein Bild oder ein PDF öffnet es in einem Vorschaufenster,
-  in dem Sie zum vorherigen oder nächsten Dokument wechseln und es herunterladen können;
+  in dem Sie zum vorherigen oder nächsten Dokument wechseln und es herunterladen können.
+  Ein rotes Abzeichen kennzeichnet einen Nachweis, dessen Datei fehlt oder seit dem Hochladen verändert wurde;
 
 * die der Kontrolle zugewiesene Note; und
 

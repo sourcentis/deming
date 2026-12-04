@@ -27,6 +27,12 @@ class Document extends Model
         'application/pdf',
     ];
 
+    public const INTEGRITY_OK = 'ok';
+
+    public const INTEGRITY_MISSING = 'missing';
+
+    public const INTEGRITY_ALTERED = 'altered';
+
     private const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
 
     /**
@@ -74,6 +80,8 @@ class Document extends Model
         'tiff' => 'bi-file-earmark-image',
     ];
 
+    private ?string $integrity = null;
+
     public function measure()
     {
         return $this->belongsTo(Measure::class, 'measure_id');
@@ -113,5 +121,28 @@ class Document extends Model
         }
 
         return self::ICONS[$this->extension()] ?? 'bi-file-earmark';
+    }
+
+    /**
+     * Whether the file of the document is still stored and unchanged since it
+     * was sent: INTEGRITY_OK, INTEGRITY_MISSING or INTEGRITY_ALTERED.
+     */
+    public function integrity(): string
+    {
+        if ($this->integrity !== null) {
+            return $this->integrity;
+        }
+
+        $path = storage_path('docs/' . $this->id);
+
+        if (! is_file($path)) {
+            return $this->integrity = self::INTEGRITY_MISSING;
+        }
+
+        $hash = hash_file('sha256', $path);
+
+        return $this->integrity = ($hash !== false && hash_equals((string) $this->hash, $hash))
+            ? self::INTEGRITY_OK
+            : self::INTEGRITY_ALTERED;
     }
 }

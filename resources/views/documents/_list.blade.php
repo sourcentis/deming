@@ -8,16 +8,23 @@
     <div class="d-flex flex-wrap gap-3 mb-2">
         @foreach ($images as $document)
             <figure class="figure mb-0" style="width: 160px;">
-                <a href="/doc/show/{{ $document->id }}" class="doc-preview d-block text-center"
-                    data-preview="/doc/preview/{{ $document->id }}" data-type="image"
-                    data-title="{{ $document->filename }}">
-                    <img src="/doc/preview/{{ $document->id }}" loading="lazy"
-                        alt="{{ $document->filename }}" class="img-thumbnail doc-thumbnail"
-                        style="height: 120px; max-width: 160px; object-fit: cover;">
-                </a>
+                @if ($document->integrity() === \App\Models\Document::INTEGRITY_MISSING)
+                    <div class="img-thumbnail d-flex align-items-center justify-content-center text-muted" style="height: 120px;">
+                        <i class="bi bi-file-earmark-image" style="font-size: 4rem;"></i>
+                    </div>
+                @else
+                    <a href="/doc/show/{{ $document->id }}" class="doc-preview d-block text-center"
+                        data-preview="/doc/preview/{{ $document->id }}" data-type="image"
+                        data-title="{{ $document->filename }}">
+                        <img src="/doc/preview/{{ $document->id }}" loading="lazy"
+                            alt="{{ $document->filename }}" class="img-thumbnail doc-thumbnail"
+                            style="height: 120px; max-width: 160px; object-fit: cover;">
+                    </a>
+                @endif
                 <figcaption class="figure-caption">
                     <div class="text-truncate" title="{{ $document->filename }}">{{ $document->filename }}</div>
                     <small>{{ \Illuminate\Support\Number::fileSize($document->size, 0, 1) }} · {{ $document->created_at?->format('Y-m-d') }}</small>
+                    @include('documents._integrity')
                 </figcaption>
             </figure>
         @endforeach
@@ -27,7 +34,9 @@
 @foreach ($others as $document)
     <div>
         <i class="bi {{ $document->icon() }}"></i>
-        @if ($document->isPdf())
+        @if ($document->integrity() === \App\Models\Document::INTEGRITY_MISSING)
+            {{ $document->filename }}
+        @elseif ($document->isPdf())
             <a href="/doc/show/{{ $document->id }}" class="doc-preview"
                 data-preview="/doc/preview/{{ $document->id }}" data-type="pdf"
                 data-title="{{ $document->filename }}">{{ $document->filename }}</a>
@@ -35,6 +44,7 @@
             <a href="/doc/show/{{ $document->id }}">{{ $document->filename }}</a>
         @endif
         <small class="text-muted">· {{ \Illuminate\Support\Number::fileSize($document->size, 0, 1) }} · {{ $document->created_at?->format('Y-m-d') }}</small>
+        @include('documents._integrity')
     </div>
 @endforeach
 

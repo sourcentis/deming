@@ -315,21 +315,17 @@ class DocumentController extends Controller
         );
 
         $documents = Document::all()->map(function (Document $doc): Document {
-            $filePath = storage_path('docs/' . $doc->id);
-            $fileExists = file_exists($filePath);
+            $integrity = $doc->integrity();
 
-            $doc->file_exists = $fileExists;
+            $doc->file_exists = $integrity !== Document::INTEGRITY_MISSING;
+            $doc->hash_valid = $integrity === Document::INTEGRITY_OK;
             $doc->link_count = 0;
-            $doc->hash_valid = false;
 
-            if ($fileExists) {
-                $stats = stat($filePath);
+            if ($doc->file_exists) {
+                $stats = stat(storage_path('docs/' . $doc->id));
                 if ($stats !== false) {
                     $doc->link_count = $stats['nlink'];
                 }
-                $computedHash = hash_file('sha256', $filePath);
-                $doc->hash_valid = $computedHash !== false
-                    && hash_equals($doc->hash, $computedHash);
             }
 
             return $doc;

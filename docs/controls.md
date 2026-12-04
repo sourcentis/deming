@@ -45,7 +45,8 @@ This screen contains the information of a measurement:
 
 * The evidence: a thumbnail for each image and an icon matching the type of the other documents,
   with their size and date. A click on an image or a PDF opens it in a preview window,
-  where you can go to the previous or next document and download it;
+  where you can go to the previous or next document and download it.
+  A red badge marks an evidence whose file is missing or was altered since it was sent;
 
 * The note assigned to the measurement; and
 

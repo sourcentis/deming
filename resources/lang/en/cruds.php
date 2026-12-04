@@ -189,6 +189,12 @@ return [
         'description' => 'Description',
         'list' => 'List of documents',
         'index' => 'Documents',
+        'integrity' => [
+            'missing' => 'File missing',
+            'missing_hint' => 'The file of this evidence is no longer in the document storage.',
+            'altered' => 'File altered',
+            'altered_hint' => 'The content of the file no longer matches the one recorded when it was sent.',
+        ],
         'fields' => [
              'name' => 'Name',
              'control' => 'Control',

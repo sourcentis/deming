@@ -189,6 +189,12 @@ return [
         'description' => 'Description',
         'list' => 'Liste des documents',
         'index' => 'Documents',
+        'integrity' => [
+            'missing' => 'Fichier manquant',
+            'missing_hint' => 'Le fichier de cette preuve n\'est plus dans l\'entrepôt de documents.',
+            'altered' => 'Fichier modifié',
+            'altered_hint' => 'Le contenu du fichier ne correspond plus à celui enregistré lors de son envoi.',
+        ],
         'fields' => [
             'name' => 'Nom',
             'control' => 'Contrôle',

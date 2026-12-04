@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   pages also show the thumbnails of the images already sent. Only PNG, JPEG,
   GIF, WebP and PDF files are shown, and their type is read from the content of
   the file; SVG images are still downloaded.
+- Controls: on the control page, a red badge marks an evidence whose file is
+  missing from the document storage or no longer matches the hash recorded
+  when it was sent.
 - Monitoring: in the contributor analysis, user and group names link to their
   page (administrators get every link, other users only their own page).
 - AI settings: a notice explains how to get an access key or use your own AI

@@ -28,6 +28,7 @@ function storeDocument(Measure $measure, string $filename, string $content): Doc
         'measure_id' => $measure->id,
         'filename' => $filename,
         'size' => strlen($content),
+        'hash' => hash('sha256', $content),
     ]);
     file_put_contents(storage_path('docs/' . $document->id), $content);
 
@@ -205,4 +206,53 @@ test('delete refuses a GET request', function () {
     $this->actingAs($this->admin)->get("/doc/delete/{$document->id}")->assertStatus(405);
 
     $this->assertDatabaseHas('documents', ['id' => $document->id]);
+});
+
+test('document integrity tells a stored, missing or altered file', function () {
+    $ok = storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    $missing = Document::factory()->create(['measure_id' => $this->measure->id]);
+    $altered = storeDocument($this->measure, 'capture.png', base64_decode(PNG_PIXEL));
+    file_put_contents(storage_path('docs/' . $altered->id), 'changed');
+
+    expect($ok->integrity())->toBe(Document::INTEGRITY_OK)
+        ->and($missing->integrity())->toBe(Document::INTEGRITY_MISSING)
+        ->and($altered->integrity())->toBe(Document::INTEGRITY_ALTERED);
+});
+
+test('control page warns about a missing or altered evidence file', function () {
+    storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+
+    $this->actingAs($this->admin)
+        ->get("/bob/show/{$this->measure->id}")
+        ->assertStatus(200)
+        ->assertDontSee(trans('cruds.document.integrity.missing'))
+        ->assertDontSee(trans('cruds.document.integrity.altered'));
+
+    $missing = Document::factory()->create([
+        'measure_id' => $this->measure->id,
+        'filename' => 'lost.png',
+    ]);
+    $altered = storeDocument($this->measure, 'budget.xlsx', 'xlsx');
+    file_put_contents(storage_path('docs/' . $altered->id), 'changed');
+
+    $this->actingAs($this->admin)
+        ->get("/bob/show/{$this->measure->id}")
+        ->assertStatus(200)
+        ->assertSee(trans('cruds.document.integrity.missing'))
+        ->assertSee(trans('cruds.document.integrity.altered'))
+        ->assertDontSee('src="/doc/preview/' . $missing->id . '"', false);
+});
+
+test('check page shows the state of each stored file', function () {
+    storeDocument($this->measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
+    Document::factory()->create(['measure_id' => $this->measure->id]);
+    $altered = storeDocument($this->measure, 'budget.xlsx', 'xlsx');
+    file_put_contents(storage_path('docs/' . $altered->id), 'changed');
+
+    $this->actingAs($this->admin)
+        ->get('/doc/check')
+        ->assertStatus(200)
+        ->assertSee('>OK<', false)
+        ->assertSee('MISSING')
+        ->assertSee('HASH FAILS');
 });
