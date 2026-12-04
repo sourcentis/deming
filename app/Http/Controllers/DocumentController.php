@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class DocumentController extends Controller
 {
@@ -129,6 +130,54 @@ class DocumentController extends Controller
             ->header('Content-length', (string) strlen($file_contents))
             ->header('Content-Disposition', 'attachment; filename="' . $document->filename .'"')
             ->header('Content-Transfer-Encoding', 'binary');
+    }
+
+    /**
+     * Show an image or a PDF in the page (thumbnail, preview window).
+     * The type is read from the content of the file: any other type is refused.
+     */
+    public function preview(int $id)
+    {
+        $document = Document::find($id);
+
+        abort_if($document === null, Response::HTTP_NOT_FOUND, '404 Not Found');
+
+        abort_if(
+            ! Measure::isViewableBy(Auth::user(), $document->measure_id),
+            Response::HTTP_FORBIDDEN,
+            '403 Forbidden'
+        );
+
+        $path = storage_path('docs/' . $document->id);
+
+        abort_if(! is_file($path), Response::HTTP_NOT_FOUND, '404 Not Found');
+
+        $mimetype = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+
+        abort_if(
+            ! in_array($mimetype, Document::PREVIEW_TYPES, true),
+            Response::HTTP_UNSUPPORTED_MEDIA_TYPE,
+            '415 Unsupported Media Type'
+        );
+
+        // object-src for the PDF viewers run as a plugin (older versions of Chrome)
+        $policy = $mimetype === 'application/pdf'
+            ? "default-src 'none'; object-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'"
+            : "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'; sandbox";
+
+        $fallback = preg_replace('/[^\x20-\x7e]|["\\\\\/%]/', '_', $document->filename);
+
+        return response()->file($path, [
+            'Content-Type' => $mimetype,
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_INLINE,
+                str_replace(['/', '\\'], '_', $document->filename),
+                $fallback
+            ),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-cache',
+            'Content-Security-Policy' => $policy,
+        ]);
     }
 
     public function store(Request $request)

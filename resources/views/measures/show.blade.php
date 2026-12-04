@@ -139,12 +139,7 @@
 					<strong>{{ trans("cruds.measure.fields.evidence") }}</strong>
 				</div>
 				<div class="col-lg-11 col-md-10">
-					@foreach ($documents as $document)
-						<a href="/doc/show/{{$document->id}}" target="_new">
-							{{$document->filename}}
-						</a>
-						<br>
-					@endforeach
+					@include('documents._list', ['documents' => $documents])
 				</div>
 			</div>
 		@endif

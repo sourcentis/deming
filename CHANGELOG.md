@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Controls: the control page shows a thumbnail of the images given as evidence,
+  and an icon matching the type of the other documents, with their size and
+  date. A click on an image or a PDF opens it in a preview window, with buttons
+  to go to the previous or next document and to download it. The make and edit
+  pages also show the thumbnails of the images already sent. Only PNG, JPEG,
+  GIF, WebP and PDF files are shown, and their type is read from the content of
+  the file; SVG images are still downloaded.
 - Monitoring: in the contributor analysis, user and group names link to their
   page (administrators get every link, other users only their own page).
 - AI settings: a notice explains how to get an access key or use your own AI

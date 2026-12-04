@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\MeasuresExport;
 use App\Models\Action;
 use App\Models\Control;
+use App\Models\Document;
 use App\Models\Domain;
 use App\Models\Measure;
 use App\Services\MonitoringService;
@@ -438,7 +439,7 @@ class MeasureController extends Controller
             ->where('next_id', '=', $id)
             ->first();
 
-        $documents = DB::table('documents')->where('measure_id', $id)->get();
+        $documents = Document::where('measure_id', $id)->orderBy('id')->get();
 
         return view('measures.show')
             ->with('measure', $measure)
@@ -472,7 +473,7 @@ class MeasureController extends Controller
 
         abort_if($measure === null, Response::HTTP_NOT_FOUND, '404 Not Found');
 
-        $documents = DB::table('documents')->where('measure_id', $id)->get();
+        $documents = Document::where('measure_id', $id)->orderBy('id')->get();
 
         $ids = DB::table('measures')
             ->orderBy('id')
@@ -1188,7 +1189,7 @@ class MeasureController extends Controller
             '403 Forbidden'
         );
 
-        $documents = DB::table('documents')->where('measure_id', $id)->get();
+        $documents = Document::where('measure_id', $id)->orderBy('id')->get();
 
         $request->session()->put('control', $id);
 
