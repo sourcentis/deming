@@ -265,6 +265,14 @@
 <br>
 <br>
 
+@php
+    $existingFiles = $documents->map(fn ($document) => [
+        'name' => $document->filename,
+        'size' => $document->size,
+        'id' => $document->id,
+        'preview' => $document->isImage() ? '/doc/preview/' . $document->id : null,
+    ])->values();
+@endphp
 <script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -285,7 +293,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 headers: {
                   'X-CSRF-TOKEN': '{{csrf_token()}}'
                    },
-                type: 'GET',
+                type: 'DELETE',
                 url: '/doc/delete/'+file.id,
                 success: function (data){
                     console.log("File has been successfully removed");
@@ -295,7 +303,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     console.log(e);
                 }
             });
-            // console.log('{{ url( "/doc/delete" ) }}'+"/"+file.id+']');
             var fileRef;
             return (fileRef = file.previewElement) != null ?
             fileRef.parentNode.removeChild(file.previewElement) : void 0;
@@ -314,15 +321,15 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         init: function () {
             // Add existing files into dropzone
-            var existingFiles = [
-            @foreach ($documents as $document)
-                { name: "{{ $document->filename }}", size: {{ $document->size }}, id: {{ $document->id }} },
-            @endforeach
-            ];
-            for (i = 0; i < existingFiles.length; i++) {
-                this.emit("addedfile", existingFiles[i]);
-                this.emit("complete", existingFiles[i]);
-            	}
+            var existingFiles = @json($existingFiles);
+            for (const file of existingFiles) {
+                if (file.preview) {
+                    this.displayExistingFile(file, file.preview);
+                } else {
+                    this.emit("addedfile", file);
+                    this.emit("complete", file);
+                }
+            }
         	}
     	});
 

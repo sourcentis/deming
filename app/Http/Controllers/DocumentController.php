@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class DocumentController extends Controller
 {
@@ -102,13 +103,10 @@ class DocumentController extends Controller
         // Document not found
         abort_if($document === null, Response::HTTP_NOT_FOUND, '404 Not Found');
 
-        // May get documents from assigned measures only, unless seeing all data
+        // May get documents from the measures the user can see: assigned
+        // directly or through a group, unless seeing all data
         abort_if(
-            (!Auth::user()->seesAllData()) &&
-            ! DB::table('measure_user')
-                ->where('user_id', Auth::user()->id)
-                ->where('measure_id', $document->measure_id)
-                ->exists(),
+            ! Measure::isViewableBy(Auth::user(), $document->measure_id),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );
@@ -129,6 +127,54 @@ class DocumentController extends Controller
             ->header('Content-length', (string) strlen($file_contents))
             ->header('Content-Disposition', 'attachment; filename="' . $document->filename .'"')
             ->header('Content-Transfer-Encoding', 'binary');
+    }
+
+    /**
+     * Show an image or a PDF in the page (thumbnail, preview window).
+     * The type is read from the content of the file: any other type is refused.
+     */
+    public function preview(int $id)
+    {
+        $document = Document::find($id);
+
+        abort_if($document === null, Response::HTTP_NOT_FOUND, '404 Not Found');
+
+        abort_if(
+            ! Measure::isViewableBy(Auth::user(), $document->measure_id),
+            Response::HTTP_FORBIDDEN,
+            '403 Forbidden'
+        );
+
+        $path = storage_path('docs/' . $document->id);
+
+        abort_if(! is_file($path), Response::HTTP_NOT_FOUND, '404 Not Found');
+
+        $mimetype = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+
+        abort_if(
+            ! in_array($mimetype, Document::PREVIEW_TYPES, true),
+            Response::HTTP_UNSUPPORTED_MEDIA_TYPE,
+            '415 Unsupported Media Type'
+        );
+
+        // object-src for the PDF viewers run as a plugin (older versions of Chrome)
+        $policy = $mimetype === 'application/pdf'
+            ? "default-src 'none'; object-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'"
+            : "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'; sandbox";
+
+        $fallback = preg_replace('/[^\x20-\x7e]|["\\\\\/%]/', '_', $document->filename);
+
+        return response()->file($path, [
+            'Content-Type' => $mimetype,
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_INLINE,
+                str_replace(['/', '\\'], '_', $document->filename),
+                $fallback
+            ),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-cache',
+            'Content-Security-Policy' => $policy,
+        ]);
     }
 
     public function store(Request $request)
@@ -227,16 +273,14 @@ class DocumentController extends Controller
                 );
         }
 
-        // May delete documents from assigned measures when not yet realised,
-        // unless seeing all data
+        // May delete documents from the measures assigned directly or through
+        // a group when not yet realised, unless seeing all data
         abort_if(
             (!Auth::user()->seesAllData()) &&
-            ! DB::table('measure_user')
-                ->where('user_id', Auth::user()->id)
-                ->where('measure_id', $document->measure_id)
-                ->leftjoin('measures', 'measures.id', '=', 'measure_user.measure_id')
-                ->whereNull('measures.realisation_date')
-                ->exists(),
+            ! (
+                Measure::isViewableBy(Auth::user(), $document->measure_id) &&
+                Measure::whereKey($document->measure_id)->whereNull('realisation_date')->exists()
+            ),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );
@@ -271,21 +315,17 @@ class DocumentController extends Controller
         );
 
         $documents = Document::all()->map(function (Document $doc): Document {
-            $filePath = storage_path('docs/' . $doc->id);
-            $fileExists = file_exists($filePath);
+            $integrity = $doc->integrity();
 
-            $doc->file_exists = $fileExists;
+            $doc->file_exists = $integrity !== Document::INTEGRITY_MISSING;
+            $doc->hash_valid = $integrity === Document::INTEGRITY_OK;
             $doc->link_count = 0;
-            $doc->hash_valid = false;
 
-            if ($fileExists) {
-                $stats = stat($filePath);
+            if ($doc->file_exists) {
+                $stats = stat(storage_path('docs/' . $doc->id));
                 if ($stats !== false) {
                     $doc->link_count = $stats['nlink'];
                 }
-                $computedHash = hash_file('sha256', $filePath);
-                $doc->hash_valid = $computedHash !== false
-                    && hash_equals($doc->hash, $computedHash);
             }
 
             return $doc;

@@ -43,6 +43,11 @@ Cet écran contient les informations d'un contrôle :
 
 * La dates de planification, de réalisation et la date du contrôle suivant ;
 
+* Les preuves : une vignette pour chaque image et une icône selon le type pour les autres documents,
+  avec leur taille et leur date. Un clic sur une image ou un PDF l'affiche dans une fenêtre d'aperçu,
+  qui permet de passer au document précédent ou suivant et de le télécharger.
+  Un badge rouge signale une preuve dont le fichier est manquant ou a été modifié depuis son envoi ;
+
 * La note attribuée au contrôle ; et
 
 * Le score attribué au contrôle (vert, orange ou rouge).

@@ -90,8 +90,9 @@ Route::namespace('App\\Http\\Controllers')->middleware('auth')->group(function (
 
     /* Documents */
     Route::post('/doc/store', 'DocumentController@store');
-    Route::get('/doc/delete/{id}', 'DocumentController@delete');
+    Route::delete('/doc/delete/{id}', 'DocumentController@delete');
     Route::get('/doc/show/{id}', 'DocumentController@get');
+    Route::get('/doc/preview/{id}', 'DocumentController@preview');
 
     Route::get('/doc', 'ParameterController@legacy')->defaults('tab', 'documents');
     Route::get('/doc/check', 'DocumentController@check');

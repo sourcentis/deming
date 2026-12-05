@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Controls: the control page shows a thumbnail of the images given as evidence,
+  and an icon matching the type of the other documents, with their size and
+  date. A click on an image or a PDF opens it in a preview window, with buttons
+  to go to the previous or next document and to download it. The make and edit
+  pages also show the thumbnails of the images already sent. Only PNG, JPEG,
+  GIF, WebP and PDF files are shown, and their type is read from the content of
+  the file; SVG images are still downloaded.
+- Controls: on the control page, a red badge marks an evidence whose file is
+  missing from the document storage or no longer matches the hash recorded
+  when it was sent.
 - Monitoring: in the contributor analysis, user and group names link to their
   page (administrators get every link, other users only their own page).
 - AI settings: a notice explains how to get an access key or use your own AI
@@ -43,6 +53,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Controls: a user assigned to a control through a group can download its
+  evidence, and delete it while the control is not realised, which were refused
+  with a 403 error.
+- Security: the evidence of a control is deleted with a `DELETE` request that
+  carries the CSRF token, instead of a `GET` request that another site could
+  trigger for a logged-in user.
 - Markdown editor: the toolbar icons (bold, italic, lists...) are displayed
   again, with Bootstrap Icons, since Font Awesome is no longer loaded from a
   CDN (#782).
