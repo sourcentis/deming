@@ -172,3 +172,85 @@ test('accepting a control keeps its realisation date', function () {
     expect($measure->status)->toBe(2)
         ->and($measure->realisation_date)->toBe('2026-01-15');
 });
+
+test('an auditor not assigned to a control cannot make it', function (string $method, string $uri) {
+    $measure = Measure::factory()->create(['status' => 0, 'periodicity' => 1]);
+    $measure->controls()->sync([Control::factory()->create()->id]);
+
+    $this->actingAs($this->auditor)->call($method, str_replace('{id}', (string) $measure->id, $uri), [
+        'id' => $measure->id,
+        'score' => 3,
+        'plan_date' => $measure->plan_date,
+        'realisation_date' => now()->format('Y-m-d'),
+    ])->assertStatus(403);
+
+    $measure->refresh();
+    expect($measure->status)->toBe(0)
+        ->and($measure->next_id)->toBeNull();
+})->with([
+    'make form' => ['GET', '/bob/make/{id}'],
+    'make' => ['POST', '/bob/make'],
+    'draft' => ['POST', '/bob/draft'],
+    'template' => ['POST', '/bob/template/{id}'],
+]);
+
+test('an auditor assigned to a control makes it and plans the next one', function (string $planDate, string $nextDate) {
+    $measure = Measure::factory()->create(['status' => 0, 'periodicity' => 1, 'plan_date' => $planDate]);
+    $measure->controls()->sync([Control::factory()->create()->id]);
+    $measure->users()->sync([$this->auditor->id]);
+
+    $this->actingAs($this->auditor)->get("/bob/make/{$measure->id}")
+        ->assertStatus(200)
+        ->assertSee($nextDate);
+
+    $this->actingAs($this->auditor)->post('/bob/make', [
+        'id' => $measure->id,
+        'score' => 3,
+    ])->assertRedirect('/bob/index');
+
+    $measure->refresh();
+    expect($measure->status)->toBe(2)
+        ->and(Measure::find($measure->next_id)->plan_date)->toBe($nextDate);
+})->with([
+    'mid-month' => ['2026-11-03', '2026-12-03'],
+    'end of month' => ['2026-01-31', '2026-02-28'],
+]);
+
+test('an auditee assigned to a control proposes it when he makes it', function () {
+    $auditee = User::factory()->auditee()->create();
+    $measure = Measure::factory()->create(['status' => 0, 'periodicity' => 1]);
+    $measure->controls()->sync([Control::factory()->create()->id]);
+    $measure->users()->sync([$auditee->id]);
+
+    $this->actingAs($auditee)->get("/bob/make/{$measure->id}")->assertStatus(200);
+
+    $this->actingAs($auditee)->post('/bob/make', [
+        'id' => $measure->id,
+        'score' => 3,
+    ])->assertRedirect('/bob/index');
+
+    $measure->refresh();
+    expect($measure->status)->toBe(1)
+        ->and($measure->next_id)->toBeNull();
+});
+
+test('making a monthly control plans the next one a month later', function () {
+    $measure = Measure::factory()->create(['status' => 0, 'periodicity' => 1, 'plan_date' => '2026-11-03']);
+    $measure->controls()->sync([Control::factory()->create()->id]);
+
+    $this->actingAs($this->admin)->get("/bob/make/{$measure->id}")
+        ->assertStatus(200)
+        ->assertSee('value="2026-12-03"', false);
+
+    $this->actingAs($this->admin)->post('/bob/make', [
+        'id' => $measure->id,
+        'score' => 3,
+        'plan_date' => '2026-11-03',
+        'realisation_date' => '2026-11-03',
+        'next_date' => '2026-12-03',
+    ])->assertRedirect('/bob/index');
+
+    $measure->refresh();
+    expect($measure->status)->toBe(2)
+        ->and(Measure::find($measure->next_id)->plan_date)->toBe('2026-12-03');
+});

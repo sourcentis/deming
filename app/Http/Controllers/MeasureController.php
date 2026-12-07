@@ -1295,13 +1295,15 @@ class MeasureController extends Controller
                 if (Auth::user()->isAdmin() || Auth::user()->isUser()) {
                     $new_measure->plan_date = request('next_date');
                 } else {
+                    // An assigned auditor cannot change the next date: compute
+                    // it as the make form shows it.
                     if ($measure->periodicity === -1) {
                         $new_measure->plan_date = Carbon::parse($measure->plan_date)
                             ->addDays(7)
                             ->toDateString();
                     } else {
                         $new_measure->plan_date = Carbon::parse($measure->plan_date)
-                            ->addMonths($measure->periodicity)
+                            ->addMonthsNoOverflow($measure->periodicity)
                             ->toDateString();
                     }
                 }
