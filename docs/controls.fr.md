@@ -161,6 +161,29 @@ Lorsque vous cliquez sur :
 * « Annuler », vous êtes renvoyés vers l'[écran d'affichage du contrôle](#show)
 
 
+### Répartir les dates planifiées {#schedule}
+
+La commande
+
+    php artisan deming:schedule-controls
+
+répartit uniformément les dates planifiées des contrôles à réaliser sur les 12 mois à venir, à partir du jour même.
+
+* Chaque contrôle se déplace au plus de la moitié de sa périodicité autour de sa date actuelle (pour un nombre
+  de mois impair, la moitié est arrondie à l'inférieur et augmentée de 15 jours : ±15 jours pour un contrôle mensuel).
+* Les contrôles sont triés par domaine, puis par clause de la mesure de sécurité. Par défaut, les domaines sont
+  entrelacés en proportion de leur taille ; avec `--order=sequential`, ils se suivent.
+* Une date qui tombe un week-end passe au lundi suivant, ou au vendredi précédent si le lundi sort de
+  l'intervalle autorisé.
+* Les contrôles en retard, hebdomadaires ou ponctuels, ceux planifiés au-delà des 12 mois et ceux pour lesquels
+  aucune date n'a été trouvée ne sont pas déplacés : ils sont listés à part.
+* `--domain=` (titre du domaine) et `--scope=` (périmètre) limitent les contrôles concernés. Les deux options
+  peuvent être répétées. Seuls les contrôles retenus sont répartis.
+
+Par défaut, la commande affiche seulement les dates actuelles et les nouvelles dates. Avec `--force`, les nouvelles
+dates sont enregistrées en une seule transaction, et chaque contrôle modifié est inscrit dans les
+[logs](config.fr.md#logs) au nom de l'utilisateur d'identifiant 1.
+
 ## Réaliser un contrôle {#make}
 
 Cet écran permet de réaliser un contrôle de sécurité.

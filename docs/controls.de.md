@@ -161,6 +161,29 @@ Wenn Sie klicken auf:
 * „Abbruch“, gelangen Sie zur [Anzeige der Kontrolle](#show)
 
 
+### Geplante Termine verteilen {#schedule}
+
+Der Befehl
+
+    php artisan deming:schedule-controls
+
+verteilt die geplanten Termine der durchzuführenden Kontrollen gleichmäßig über die nächsten 12 Monate, ab heute.
+
+* Jede Kontrolle wird höchstens um die Hälfte ihrer Periodizität um ihren aktuellen Termin verschoben (bei einer
+  ungeraden Anzahl von Monaten wird die Hälfte abgerundet und um 15 Tage erhöht: ±15 Tage für eine monatliche Kontrolle).
+* Die Kontrollen werden nach Domäne und dann nach Klausel der Sicherheitsmaßnahme sortiert. Standardmäßig werden die
+  Domänen im Verhältnis zu ihrer Größe verschränkt; mit `--order=sequential` folgen sie aufeinander.
+* Ein Termin an einem Wochenende wird auf den folgenden Montag verschoben, oder auf den vorhergehenden Freitag, wenn
+  der Montag außerhalb des erlaubten Zeitraums liegt.
+* Überfällige, wöchentliche und einmalige Kontrollen, nach den 12 Monaten geplante Kontrollen und Kontrollen, für die
+  kein Termin gefunden wurde, werden nicht verschoben: Sie werden gesondert aufgelistet.
+* `--domain=` (Titel der Domäne) und `--scope=` (Geltungsbereich) schränken die betroffenen Kontrollen ein. Beide
+  Optionen können wiederholt werden. Nur die ausgewählten Kontrollen werden verteilt.
+
+Standardmäßig zeigt der Befehl nur die aktuellen und die neuen Termine an. Mit `--force` werden die neuen Termine in
+einer einzigen Transaktion gespeichert, und jede geänderte Kontrolle wird in den [Logs](config.de.md#logs) unter dem
+Benutzer mit der Kennung 1 eingetragen.
+
 ## Eine Kontrolle durchführen {#make}
 
 Mit dieser Ansicht kann eine Sicherheitskontrolle durchgeführt werden.
