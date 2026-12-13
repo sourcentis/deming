@@ -382,6 +382,7 @@ Ein Risiko mit Status *Gemindert* muss über die Pivot-Tabelle `control_risk` mi
 | `id` | integer | Eindeutige Kennung (PK) |
 | `name` | string | Kurze, eindeutige Bezeichnung des Risikos (Pflichtfeld) |
 | `description` | string \| null | Ausführliche Beschreibung des Risikos |
+| `category` | string \| null | Freie Kategorie zur Einordnung des Risikos (Risikotaxonomie) |
 | `owner_id` | integer \| null | Verweis auf `users.id` — für die periodische Überprüfung verantwortliche Person |
 | `probability` | integer | Wahrscheinlichkeitsstufe (1 bis N, Standardformeln) oder Bedrohungsstufe bei der Formel MONARC |
 | `probability_comment` | string \| null | Freier Kommentar zur Bewertung der Wahrscheinlichkeit |
@@ -418,6 +419,7 @@ Beispiel:
   "id": 1,
   "name": "Unauthorised access to sensitive data",
   "description": "Risk of data exfiltration via compromised credentials.",
+  "category": "Cybersicherheit",
   "owner_id": 3,
   "probability": 3,
   "impact": 4,

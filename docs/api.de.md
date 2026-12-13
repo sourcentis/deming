@@ -97,6 +97,7 @@ der verknüpften Sicherheitsmaßnahmen und Aktionspläne zurück:
   "id": 1,
   "name": "Data leakage",
   "description": "...",
+  "category": null,
   "owner_id": null,
   "probability": 3,
   "impact": 4,

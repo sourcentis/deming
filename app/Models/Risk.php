@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $name
  * @property string|null $description
+ * @property string|null $category
  * @property int|null $owner_id
  * @property int $probability         Utilisé par formules : probability_x_impact, additive, max_pi
  * @property string|null $probability_comment
@@ -97,7 +98,7 @@ class Risk extends Model
     protected $hidden = self::AI_COLUMNS;
 
     protected $fillable = [
-        'name', 'description', 'owner_id',
+        'name', 'description', 'category', 'owner_id',
         'probability', 'probability_comment',
         'impact', 'impact_comment',
         'exposure', 'vulnerability', 'residual_risk',
@@ -279,6 +280,27 @@ class Risk extends Model
     public function scopeOwnedBy($query, int $userId)
     {
         return $query->where('owner_id', $userId);
+    }
+
+    public function scopeInCategory($query, string $category)
+    {
+        return $query->where('category', $category);
+    }
+
+    /**
+     * Categories already assigned to risks, proposed in the forms and the filter.
+     *
+     * @return array<int, string>
+     */
+    public static function categories(): array
+    {
+        return self::query()
+            ->whereNotNull('category')
+            ->where('category', '<>', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->all();
     }
 
     /**

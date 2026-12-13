@@ -33,6 +33,25 @@
                 </div>
             </div>
 
+            {{-- Catégorie : valeur libre ou déjà utilisée par un autre risque --}}
+            @php
+                $category = old('category', null);
+                $categoryOptions = collect($categories)->push($category)->filter(fn ($c) => $c !== null && $c !== '')->unique()->sort()->values();
+            @endphp
+            <div class="row">
+                <div class="col-lg-1 col-md-2">
+                    <strong>{{ trans("cruds.risk.fields.category") }}</strong>
+                </div>
+                <div class="col-lg-3 col-md-4">
+                    <select class="form-select select2 select2-free" name="category">
+                        <option value="">-- {{ trans('cruds.risk.fields.choose_category') }} --</option>
+                        @foreach ($categoryOptions as $option)
+                            <option value="{{ $option }}" @selected($option === $category)>{{ $option }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
             {{-- Propriétaire + Fréquence de revue --}}
             <div class="row">
                 <div class="col-lg-1 col-md-2">

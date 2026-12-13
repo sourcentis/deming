@@ -501,6 +501,8 @@ return [
             'choose_owner'        => 'Choisir un propriétaire',
             'choose_status'       => 'Choisir un statut',
             'choose_level'        => 'Choisir un niveau',
+            'category'            => 'Catégorie',
+            'choose_category'     => 'Choisir une catégorie',
 
             // Évaluation
             'probability'         => 'Probabilité',

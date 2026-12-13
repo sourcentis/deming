@@ -32,6 +32,7 @@ The list can be filtered by:
 
 - **Treatment status** — Unassessed, Not accepted, Accepted, Mitigated, etc.
 - **Owner** — the person responsible for reviewing the risk.
+- **Category** — the category assigned to the risk.
 - **Overdue** — displays only risks whose next review date has passed.
 
 > Auditors see all risks, read-only. Users with the **Auditee** role have no access to the risk register.
@@ -39,6 +40,7 @@ The list can be filtered by:
 For each risk, the list displays:
 
 - The risk name;
+- The category, hidden by default: display it with the **Column visibility** button;
 - The owner;
 - The probability and impact;
 - The **calculated score**, with a color-coded badge indicating the risk level (Low, Medium, High, Critical);
@@ -56,6 +58,7 @@ This screen displays the detail of a risk.
 It contains:
 
 - The risk **name** and **description**;
+- The **category**, which opens the list of the risks of this category;
 - The **owner** and review frequency with the next review date;
 - The assessment:
     - **Probability** with its label and comment (standard formulas);
@@ -87,6 +90,7 @@ It contains the following fields:
 
 - **Name** *(required)* — short, identifiable label for the risk;
 - **Description** — detailed description of the risk;
+- **Category** — free text used to classify the risk according to the organisation's own taxonomy (e.g. Strategic, Cyber security, Compliance). The list proposes the categories already assigned to other risks; type a new value to create a category;
 - **Owner** — user responsible for the periodic review of the risk;
 - **Review frequency** — interval in months between two reviews. The next review date is calculated automatically if not entered manually.
 

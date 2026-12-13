@@ -780,3 +780,9 @@ test('late flags are booleans', function () {
         ->and(AiSubjects::context('action', $action)['late'])->toBeTrue()
         ->and(AiSubjects::context('risk', $risk)['review_overdue'])->toBeTrue();
 });
+
+test('risk context sends the category of the risk', function () {
+    $risk = Risk::factory()->create(['category' => 'Cyber security']);
+
+    expect(AiSubjects::context('risk', $risk)['category'])->toBe('Cyber security');
+});

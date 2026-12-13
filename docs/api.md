@@ -97,6 +97,7 @@ of the linked security controls and action plan items:
   "id": 1,
   "name": "Data leakage",
   "description": "...",
+  "category": null,
   "owner_id": null,
   "probability": 3,
   "impact": 4,

@@ -33,6 +33,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - AI settings: the "Load the models" button replaces the model field with a
   drop-down list of the available models; "Other model…" shows the field again
   to type a name by hand.
+- Risks: a free category classifies each risk according to the organisation's
+  own taxonomy. The create and edit pages propose the categories already
+  assigned to other risks and accept a new one. The risk list can be filtered
+  by category and shows it in a column hidden by default; the risk page links
+  to the risks of the same category. The category is included in the export,
+  the API and the data sent to the AI analysis.
 
 ### Changed
 

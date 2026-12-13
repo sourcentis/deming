@@ -31,6 +31,7 @@ Die Liste kann gefiltert werden nach:
 
 - **Behandlungsstatus** — Nicht bewertet, Nicht akzeptiert, Akzeptiert, Gemindert usw.
 - **Verantwortlicher** — die für die Überprüfung des Risikos verantwortliche Person.
+- **Kategorie** — die dem Risiko zugeordnete Kategorie.
 - **Überprüfung überfällig** — zeigt nur die Risiken an, deren nächstes Überprüfungsdatum überschritten ist.
 
 > Auditoren sehen alle Risiken, nur lesend. Benutzer mit der Rolle **Auditierte** haben keinen Zugriff auf das Risikoregister.
@@ -38,6 +39,7 @@ Die Liste kann gefiltert werden nach:
 Für jedes Risiko zeigt die Liste:
 
 - den Namen des Risikos;
+- die Kategorie, standardmäßig ausgeblendet: blenden Sie sie über die Schaltfläche **Spalten** ein;
 - den Verantwortlichen;
 - die Wahrscheinlichkeit und die Auswirkung;
 - den **berechneten Score** mit einem farbigen Abzeichen entsprechend der Risikostufe (Gering, Mittel, Hoch, Kritisch);
@@ -55,6 +57,7 @@ Diese Ansicht zeigt die Details eines Risikos.
 Sie enthält:
 
 - den **Namen** und die **Beschreibung** des Risikos;
+- die **Kategorie**, die die Liste der Risiken dieser Kategorie öffnet;
 - den **Verantwortlichen** und die Überprüfungshäufigkeit mit dem nächsten Überprüfungsdatum;
 - die Bewertung:
     - die **Wahrscheinlichkeit** mit ihrer Bezeichnung und ihrem Kommentar (Standardformeln);
@@ -86,6 +89,7 @@ Sie enthält die folgenden Felder:
 
 - **Name** *(Pflichtfeld)* — kurze, eindeutige Bezeichnung des Risikos;
 - **Beschreibung** — ausführliche Beschreibung des Risikos;
+- **Kategorie** — Freitext zur Einordnung des Risikos nach der eigenen Taxonomie der Organisation (z. B. Strategisch, Cybersicherheit, Compliance). Die Liste schlägt die bereits anderen Risiken zugeordneten Kategorien vor; geben Sie einen neuen Wert ein, um eine Kategorie anzulegen;
 - **Verantwortlicher** — Benutzer, der für die periodische Überprüfung des Risikos verantwortlich ist;
 - **Überprüfungshäufigkeit** — Intervall in Monaten zwischen zwei Überprüfungen. Das nächste Überprüfungsdatum wird automatisch berechnet, wenn es nicht manuell eingegeben wird.
 

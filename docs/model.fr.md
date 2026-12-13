@@ -382,6 +382,7 @@ Un risque avec le statut *Mitigé* doit être lié à au moins un contrôle de s
 | `id` | integer | Identifiant unique (PK) |
 | `name` | string | Intitulé court et identifiable du risque (obligatoire) |
 | `description` | string \| null | Description détaillée du risque |
+| `category` | string \| null | Catégorie libre permettant de classer le risque (taxonomie des risques) |
 | `owner_id` | integer \| null | Référence vers `users.id` — responsable de la revue périodique |
 | `probability` | integer | Niveau de probabilité (1 à N, formules standard), ou niveau de menace avec la formule MONARC |
 | `probability_comment` | string \| null | Commentaire libre sur l'évaluation de la probabilité |
@@ -418,6 +419,7 @@ Exemple :
   "id": 1,
   "name": "Accès non autorisé aux données sensibles",
   "description": "Risque d'exfiltration de données via des identifiants compromis.",
+  "category": "Cybersécurité",
   "owner_id": 3,
   "probability": 3,
   "impact": 4,

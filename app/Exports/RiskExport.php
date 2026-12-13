@@ -33,6 +33,7 @@ class RiskExport extends StringValueBinder implements FromQuery, WithMapping, Wi
             'exposure',
             'vulnerability',
             'residual_risk',
+            'category',
         ];
     }
 
@@ -74,6 +75,7 @@ class RiskExport extends StringValueBinder implements FromQuery, WithMapping, Wi
             'L' => 10, // exposure
             'M' => 10,  // vulnerability
             'N' => 10,  // residual_risk
+            'O' => 30,  // category
         ];
     }
 
@@ -95,6 +97,7 @@ class RiskExport extends StringValueBinder implements FromQuery, WithMapping, Wi
                 $risk->exposure,
                 $risk->vulnerability,
                 $risk->residual_risk,
+                $risk->category,
             ],
         ];
     }
