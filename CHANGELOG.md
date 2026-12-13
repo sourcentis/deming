@@ -39,6 +39,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   by category and shows it in a column hidden by default; the risk page links
   to the risks of the same category. The category is included in the export,
   the API and the data sent to the AI analysis.
+- Controls: the `deming:schedule-controls` command spreads the planned dates of
+  the controls to do evenly over the next 12 months. Each control moves by at
+  most half its periodicity, never to a weekend, in the order of the domains
+  and clauses (domains interleaved by default, or one after the other with
+  `--order=sequential`), and can be limited with `--domain=` and `--scope=`.
+  Late, weekly and one-time controls, and those planned after the 12 months,
+  are listed without being moved. The command only shows the new dates unless
+  `--force` is given; the changes are then saved in a single transaction and
+  logged under user 1.
 
 ### Changed
 

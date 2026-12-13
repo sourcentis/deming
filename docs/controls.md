@@ -161,6 +161,30 @@ When you click:
 * "Cancel", You are returned to the [measurement display screen](#show)
 
 
+### Spread the planned dates {#schedule}
+
+The command
+
+    php artisan deming:schedule-controls
+
+spreads the planned dates of the measurements to do evenly over the next 12 months, from today.
+
+* Each measurement moves by at most half its periodicity around its current date (for an odd number
+  of months, the half is rounded down and 15 days are added: ±15 days for a monthly measurement).
+* The measurements are sorted by domain, then by clause of the security measure. By default, the
+  domains are interleaved in proportion to their size; with `--order=sequential` they follow one
+  another.
+* A date falling on a weekend moves to the next Monday, or to the previous Friday when the Monday is
+  outside the allowed range.
+* Late measurements, weekly and one-time measurements, measurements planned after the 12 months and
+  measurements for which no date could be found are not moved: they are listed apart.
+* `--domain=` (domain title) and `--scope=` limit the measurements concerned. Both can be repeated.
+  Only the selected measurements are spread.
+
+By default, the command only displays the current and new dates. With `--force`, the new dates are
+saved in a single transaction, and each modified measurement is recorded in the [logs](config.md#logs)
+under the user with identifier 1.
+
 ## Making a measurement {#make}
 
 This screen allows you to perform a measurement.
