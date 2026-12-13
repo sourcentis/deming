@@ -558,3 +558,60 @@ test('MONARC actif : the field descriptions name the MONARC treatments', functio
             ->assertDontSee(trans('cruds.risk.status.mitigated'));
     }
 });
+
+test('the category is stored trimmed at store and update, and an empty one is stored as null', function () {
+    $this->actingAs($this->admin)
+        ->post('/risk/store', [
+            'name' => 'Ransomware',
+            'category' => '  Cyber security  ',
+            'probability' => 3,
+            'impact' => 4,
+            'status' => Risk::STATUS_NOT_EVALUATED,
+            'review_frequency' => 12,
+        ])
+        ->assertRedirect();
+
+    $risk = Risk::query()->where('name', 'Ransomware')->firstOrFail();
+    expect($risk->category)->toBe('Cyber security');
+
+    $this->actingAs($this->admin)
+        ->post('/risk/save', [
+            'id' => $risk->id,
+            'name' => 'Ransomware',
+            'category' => '',
+            'probability' => 3,
+            'impact' => 4,
+            'status' => Risk::STATUS_NOT_EVALUATED,
+            'review_frequency' => 12,
+        ])
+        ->assertRedirect();
+
+    expect($risk->fresh()->category)->toBeNull();
+});
+
+test('the create and edit forms propose the categories already assigned to other risks', function () {
+    Risk::factory()->create(['category' => 'Strategic']);
+    Risk::factory()->create(['category' => 'Cyber security']);
+    Risk::factory()->create(['category' => 'Strategic']);
+    $risk = Risk::factory()->create(['category' => null]);
+
+    expect(Risk::categories())->toBe(['Cyber security', 'Strategic']);
+
+    foreach (['/risk/create', "/risk/edit/{$risk->id}"] as $url) {
+        $this->actingAs($this->admin)->get($url)
+            ->assertOk()
+            ->assertSee('select2-free', false)
+            ->assertSee('<option value="Cyber security"', false)
+            ->assertSee('<option value="Strategic"', false);
+    }
+});
+
+test('the risk list can be filtered by category', function () {
+    Risk::factory()->create(['name' => 'Client concentration', 'category' => 'Strategic']);
+    Risk::factory()->create(['name' => 'Data leakage', 'category' => 'Cyber security']);
+
+    $this->actingAs($this->admin)->get('/risk/index?category=Strategic')
+        ->assertOk()
+        ->assertSee('Client concentration')
+        ->assertDontSee('Data leakage');
+});

@@ -502,6 +502,8 @@ return [
             'choose_owner' => 'Verantwortlichen wählen',
             'choose_status' => 'Status wählen',
             'choose_level' => 'Stufe wählen',
+            'category' => 'Kategorie',
+            'choose_category' => 'Kategorie wählen',
 
             // Bewertung
             'probability' => 'Wskt.',

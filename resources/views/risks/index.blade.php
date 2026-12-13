@@ -44,6 +44,18 @@
                 </select>
             </div>
 
+            {{-- Filtre par catégorie --}}
+            <div class="col-lg-2 col-md-3">
+                <select class="form-select select2" id="filter-category">
+                    <option value="none">-- {{ trans("cruds.risk.fields.choose_category") }} --</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category }}" @selected(Session::get('risk_category') === $category)>
+                            {{ $category }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
             <div class="col-lg-2 col-md-3 mt-2">
                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="overdue" value="0" id="overdue0" {{ Session::get('risk_overdue','0')==='0' ? 'checked' : '' }}><label class="form-check-label" for="overdue0">{{ trans('cruds.risk.fields.overdue_all') }}</label></div>
                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="overdue" value="1" id="overdue1" {{ Session::get('risk_overdue')==='1' ? 'checked' : '' }}><label class="form-check-label" for="overdue1">{{ trans('cruds.risk.fields.overdue_only') }}</label></div>
@@ -60,14 +72,15 @@
         </div>
     </div>
 
-    <table data-order='[[{{ ($scoringConfig->usesMonarc() || $scoringConfig->usesLikelihood()) ? 5 : 4 }},"desc"]]' data-page-length="50"
+    <table data-order='[[{{ ($scoringConfig->usesMonarc() || $scoringConfig->usesLikelihood()) ? 6 : 5 }},"desc"]]' data-page-length="50"
         id="risks-table"
         data-title="Deming - {{ trans('cruds.risk.list') }} - {{ now()->format('d/m/Y') }}"
         class="table table-striped table-hover table-bordered datatable">
         <thead>
             <tr>
                 <th data-priority="1">{{ trans("cruds.risk.fields.name") }}</th>
-                <th>{{ trans("cruds.risk.fields.owner") }}</th>
+                <th class="dt-hidden">{{ trans("cruds.risk.fields.category") }}</th>
+                <th class="dt-center">{{ trans("cruds.risk.fields.owner") }}</th>
 
                 @if ($scoringConfig->usesMonarc())
                     <th class="dt-center">{{ trans("cruds.risk.fields.impact") }}</th>
@@ -82,13 +95,13 @@
                     <th class="dt-center">{{ trans("cruds.risk.fields.impact") }}</th>
                 @endif
 
-                <th data-priority="2">{{ trans("cruds.risk.fields.score") }}</th>
+                <th class="dt-center" data-priority="2">{{ trans("cruds.risk.fields.score") }}</th>
 
-                <th>{{ trans("cruds.risk.fields.status") }}</th>
+                <th class="dt-center">{{ trans("cruds.risk.fields.status") }}</th>
                 @if ($scoringConfig->usesMonarc())
-                    <th>{{ trans("cruds.risk.fields.residual_risk") }}</th>
+                    <th class="dt-center">{{ trans("cruds.risk.fields.residual_risk") }}</th>
                 @endif
-                <th>{{ trans("cruds.risk.fields.next_review") }}</th>
+                <th class="dt-center">{{ trans("cruds.risk.fields.next_review") }}</th>
                 <th class="dt-hidden status-comment">{{ trans("cruds.risk.fields.status_comment") }}</th>
             </tr>
         </thead>
@@ -97,8 +110,10 @@
         <tr data-href="/risk/show/{{ $risk->id }}">
             {{-- Name --}}
             <td>{{ $risk->name }}</td>
+            {{-- Category --}}
+            <td>{{ $risk->category ?? '—' }}</td>
             {{-- Owner --}}
-            <td>{{ $risk->owner?->name ?? '—' }}</td>
+            <td class="dt-center">{{ $risk->owner?->name ?? '—' }}</td>
 
             @if ($scoringConfig->usesMonarc())
                 <td class="dt-center">{{ $risk->impact }}</td>
@@ -118,7 +133,7 @@
                 $score     = $risk->computedScore($scoringConfig);
                 $threshold = $scoringConfig->thresholdFor($score);
             @endphp
-            <td data-order="{{ (int) $score }}">
+            <td class="dt-center" data-order="{{ (int) $score }}">
                 <span class="badge"
                       style="background:{{ $threshold['color'] }};
                             color:{{ contrast_color($threshold['color']) }};
@@ -129,14 +144,14 @@
             </td>
 
             {{-- Status --}}
-            <td>
+            <td class="dt-center">
                 <span class="badge text-bg-{{ \App\Models\Risk::STATUS_COLORS[$risk->status] ?? 'secondary' }}" style="font-size:1rem;">
                     {{ \App\Models\Risk::statusLabel($risk->status) }}
                 </span>
             </td>
             @if ($scoringConfig->usesMonarc())
             {{-- Résiduel --}}
-            <td data-order="{{ (int) ($risk->residual_risk ?? -1) }}">
+            <td class="dt-center" data-order="{{ (int) ($risk->residual_risk ?? -1) }}">
                 @if ($risk->residual_risk !== null)
                     @php
                         $residualThreshold = $scoringConfig->thresholdFor($risk->residual_risk);
@@ -154,7 +169,7 @@
             </td>
             @endif
             {{-- Review date --}}
-            <td style="white-space:nowrap">
+            <td class="dt-center" style="white-space:nowrap">
                 @if ($risk->next_review_at)
                     @if ($risk->is_overdue)
                         <font color="red"><b>{{ $risk->next_review_at->format('Y-m-d') }}</b></font>
@@ -174,27 +189,8 @@
 </div>
 </div>
 
-{{-- Alignemet de la table --}}
+{{-- Alignement de la table : par classe, car DataTables retire du DOM les colonnes masquées ou déplacées --}}
 <style>
-#risks-table td:nth-child(2),
-#risks-table td:nth-child(5),
-#risks-table td:nth-child(6),
-#risks-table td:nth-child(7),
-#risks-table td:nth-child(8),
-#risks-table td:nth-child(9),
-#risks-table td:nth-child(10),
-
-#risks-table th:nth-child(2),
-#risks-table th:nth-child(5),
-#risks-table th:nth-child(6),
-#risks-table th:nth-child(7),
-#risks-table th:nth-child(8),
-#risks-table th:nth-child(9),
-#risks-table th:nth-child(10)
-{
-    text-align: center !important;
-}
-
 /* Colonnes centrées, que DataTables soit initialisé ou non */
 #risks-table td.dt-center,
 #risks-table th.dt-center {
@@ -217,6 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
             threshold : document.getElementById('filter-threshold')?.value ?? getParam('threshold'),
             status  : document.getElementById('filter-status')?.value ?? getParam('status'),
             owner   : document.getElementById('filter-owner')?.value  ?? getParam('owner'),
+            category: document.getElementById('filter-category')?.value ?? getParam('category'),
             overdue : document.getElementById('overdue1')?.checked ? '1' : '0',
         };
     }
@@ -242,6 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
     bindChange('filter-threshold', 'threshold');
     bindChange('filter-status', 'status');
     bindChange('filter-owner',  'owner');
+    bindChange('filter-category', 'category');
 
     ['overdue0', 'overdue1'].forEach((id, i) => {
         const el = document.getElementById(id);

@@ -382,6 +382,7 @@ A risk with *Mitigated* status must be linked to at least one security control v
 | `id` | integer | Unique identifier (PK) |
 | `name` | string | Short, identifiable label for the risk (required) |
 | `description` | string \| null | Detailed description of the risk |
+| `category` | string \| null | Free category used to classify the risk (risk taxonomy) |
 | `owner_id` | integer \| null | Reference to `users.id` — person responsible for the periodic review |
 | `probability` | integer | Likelihood level (1 to N, standard formulas), or threat level with the MONARC formula |
 | `probability_comment` | string \| null | Free comment on the probability assessment |
@@ -418,6 +419,7 @@ Example:
   "id": 1,
   "name": "Unauthorised access to sensitive data",
   "description": "Risk of data exfiltration via compromised credentials.",
+  "category": "Cyber security",
   "owner_id": 3,
   "probability": 3,
   "impact": 4,

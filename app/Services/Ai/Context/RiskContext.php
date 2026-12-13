@@ -23,6 +23,7 @@ class RiskContext extends ContextBuilder
         return [
             'name' => $risk->name,
             'description' => $this->text($risk->description),
+            'category' => $this->text($risk->category),
             'probability' => $this->level($config, 'probability', $risk->probability),
             'probability_comment' => $this->text($risk->probability_comment),
             'impact' => $this->level($config, 'impact', $risk->impact),

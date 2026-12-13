@@ -502,6 +502,8 @@ return [
             'choose_owner'        => 'Select an owner',
             'choose_status'       => 'Select a status',
             'choose_level'        => 'Select level',
+            'category'            => 'Category',
+            'choose_category'     => 'Select a category',
 
             // Assessment
             'probability'         => 'Probability',

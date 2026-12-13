@@ -272,7 +272,7 @@ d'échéance et de clôture, avancement, justification, en retard ou non, **nomb
 sécurité liées (clause, nom, date et score du dernier contrôle), risques liés (nom, niveau, statut de traitement) et
 les 5 dernières étapes de progression (date et pourcentage, sans leur auteur).
 
-**Risque** : nom, description, probabilité et impact (valeur, libellé et commentaire), exposition et vulnérabilité
+**Risque** : nom, description, catégorie, probabilité et impact (valeur, libellé et commentaire), exposition et vulnérabilité
 (valeur et libellé), risque résiduel, méthode de scoring active (nom, formule et seuils), score et niveau calculés,
 statut de traitement et son commentaire, fréquence de revue, date de prochaine revue, revue en retard ou non,
 **présence** d'un propriétaire (oui ou non), besoin de mesures ou d'actions selon le statut, mesures de sécurité liées

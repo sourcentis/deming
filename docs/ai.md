@@ -261,7 +261,7 @@ dates, progress, justification, late or not, **number** of owners, related contr
 score of the last measurement), related risks (name, level, treatment status) and the last 5 progress steps (date and
 percentage, without their author).
 
-**Risk**: name, description, probability and impact (value, label and comment), exposure and vulnerability (value
+**Risk**: name, description, category, probability and impact (value, label and comment), exposure and vulnerability (value
 and label), residual risk, active scoring method (name, formula and thresholds), computed score and level, treatment
 status and its comment, review frequency, next review date, review overdue or not, **whether** there is an owner (yes
 or no), need for measures or actions according to the status, related controls (clause, name, date and

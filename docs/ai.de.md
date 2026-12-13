@@ -277,7 +277,7 @@ und Abschlussdatum, Fortschritt, Begründung, verspätet oder nicht, **Anzahl** 
 Sicherheitsmaßnahmen (Klausel, Name, Datum und Bewertung der letzten Kontrolle), verknüpfte Risiken (Name, Niveau,
 Behandlungsstatus) und die letzten 5 Fortschrittsschritte (Datum und Prozentsatz, ohne Urheber).
 
-**Risiko**: Name, Beschreibung, Wahrscheinlichkeit und Auswirkung (Wert, Bezeichnung und Kommentar), Exposition und
+**Risiko**: Name, Beschreibung, Kategorie, Wahrscheinlichkeit und Auswirkung (Wert, Bezeichnung und Kommentar), Exposition und
 Verwundbarkeit (Wert und Bezeichnung), Restrisiko, aktive Bewertungsmethode (Name, Formel und Schwellenwerte),
 berechnete Bewertung und berechnetes Niveau, Behandlungsstatus und dessen Kommentar, Überprüfungshäufigkeit, Datum der
 nächsten Überprüfung, Überprüfung überfällig oder nicht, **ob** ein Eigentümer vorhanden ist (ja oder nein), Bedarf an

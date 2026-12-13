@@ -46,6 +46,10 @@ class RiskController extends Controller
             $query->ownedBy((int) $request->owner);
         }
 
+        if ($request->filled('category')) {
+            $query->inCategory((string) $request->category);
+        }
+
         if ($request->boolean('overdue')) {
             $query->overdue();
         }
@@ -78,15 +82,17 @@ class RiskController extends Controller
             'risk_threshold' => $request->input('threshold'),
             'risk_status'  => $request->input('status'),
             'risk_owner'   => $request->input('owner'),
+            'risk_category' => $request->input('category'),
             'risk_overdue' => $request->input('overdue', '0'),
         ]);
 
         $risks   = $query->paginate(50)->withQueryString();
         $owners  = User::query()->orderBy('name')->get();
-        $filters = $request->only(['status', 'owner', 'overdue', 'search']);
+        $categories = Risk::categories();
+        $filters = $request->only(['status', 'owner', 'category', 'overdue', 'search']);
         $scoringConfig = $this->scoringService->config();
 
-        return view('risks.index', compact('risks', 'owners', 'filters', 'scoringConfig'));
+        return view('risks.index', compact('risks', 'owners', 'categories', 'filters', 'scoringConfig'));
     }
 
     // =========================================================================
@@ -101,10 +107,11 @@ class RiskController extends Controller
         $controls      = Control::query()->orderBy('name')->get();
         $actions       = Action::query()->orderBy('name')->get();
         $statuses      = Risk::availableStatuses();
+        $categories    = Risk::categories();
         $scoringConfig = $this->scoringService->config();
 
         return view('risks.create',
-            compact('users', 'controls', 'actions', 'statuses', 'scoringConfig'));
+            compact('users', 'controls', 'actions', 'statuses', 'categories', 'scoringConfig'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -157,12 +164,13 @@ class RiskController extends Controller
         $controls = Control::query()->orderBy('name')->get();
         $actions  = Action::query()->orderBy('name')->get();
         $statuses = Risk::availableStatuses();
+        $categories = Risk::categories();
         $scoringConfig = $this->scoringService->config();
 
         $risk->load(['controls', 'actions']);
 
         return view('risks.edit',
-            compact('risk', 'users', 'controls', 'actions', 'statuses', 'scoringConfig'));
+            compact('risk', 'users', 'controls', 'actions', 'statuses', 'categories', 'scoringConfig'));
     }
 
     public function update(Request $request): RedirectResponse
@@ -289,6 +297,7 @@ class RiskController extends Controller
         $data = $request->validate([
             'name'                => ['required', 'string', 'max:255'],
             'description'         => ['nullable', 'string'],
+            'category'            => ['nullable', 'string', 'max:255'],
             'owner_id'            => ['nullable', 'exists:users,id'],
             'probability'         => ['required', 'integer', 'min:0', 'max:9'],
             'probability_comment' => ['nullable', 'string'],
@@ -318,6 +327,13 @@ class RiskController extends Controller
             if (isset($data[$field])) {
                 $data[$field] = (int) $data[$field];
             }
+        }
+
+        // Category typed in the form is grouped with the existing ones when only spaces differ
+        if (array_key_exists('category', $data)) {
+            $data['category'] = isset($data['category']) && trim($data['category']) !== ''
+                ? trim($data['category'])
+                : null;
         }
 
         return $data;

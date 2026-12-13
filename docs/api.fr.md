@@ -97,6 +97,7 @@ les identifiants des mesures de sécurité et des actions du plan d'action liée
   "id": 1,
   "name": "Fuite de données",
   "description": "...",
+  "category": null,
   "owner_id": null,
   "probability": 3,
   "impact": 4,

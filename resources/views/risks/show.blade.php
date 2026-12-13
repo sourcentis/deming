@@ -32,6 +32,18 @@
     </div>
     @endif
 
+    {{-- Catégorie --}}
+    @if ($risk->category)
+    <div class="row">
+        <div class="col-lg-1 col-md-2">
+            <strong>{{ trans("cruds.risk.fields.category") }}</strong>
+        </div>
+        <div class="col-lg-11 col-md-10">
+            <a href="/risk/index?category={{ urlencode($risk->category) }}">{{ $risk->category }}</a>
+        </div>
+    </div>
+    @endif
+
     {{-- Propriétaire --}}
     <div class="row">
         <div class="col-lg-1 col-md-2">

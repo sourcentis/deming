@@ -33,6 +33,7 @@ La liste peut être filtrée par :
 
 - **Statut de traitement** — Non évalué, Non accepté, Accepté, Mitigé, etc.
 - **Propriétaire** — la personne responsable de la revue du risque.
+- **Catégorie** — la catégorie attribuée au risque.
 - **En retard** — affiche uniquement les risques dont la date de prochaine revue est dépassée.
 
 > Les auditeurs voient tous les risques, en lecture seule. Les utilisateurs avec le rôle **Audité** n'ont pas accès au registre des risques.
@@ -41,6 +42,7 @@ Pour chaque risque, la liste affiche :
 
 - Le nom du risque ;
 - Le propriétaire ;
+- La catégorie ;
 - La probabilité et l'impact ;
 - Le **score calculé**, avec un badge coloré selon le niveau de risque (Faible, Moyen, Élevé, Critique) ;
 - Le statut de traitement ;
@@ -57,6 +59,7 @@ Cet écran affiche le détail d'un risque.
 Il contient :
 
 - Le **nom** et la **description** du risque ;
+- La **catégorie**, qui ouvre la liste des risques de cette catégorie ;
 - Le **propriétaire** et la fréquence de revue avec la date de prochaine revue ;
 - L'évaluation :
     - La **probabilité** avec son libellé et son commentaire (formules standard) ;
@@ -88,6 +91,7 @@ Il contient les champs suivants :
 
 - **Nom** *(obligatoire)* — intitulé court et identifiable du risque ;
 - **Description** — description détaillée du risque ;
+- **Catégorie** — texte libre permettant de classer le risque selon la taxonomie propre à l'organisation (p. ex. Stratégique, Cybersécurité, Conformité). La liste propose les catégories déjà attribuées aux autres risques ; saisissez une nouvelle valeur pour créer une catégorie ;
 - **Propriétaire** — utilisateur responsable de la revue périodique du risque ;
 - **Fréquence de revue** — intervalle en mois entre deux revues. La date de prochaine revue est calculée automatiquement si elle n'est pas saisie manuellement.
 
