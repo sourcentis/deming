@@ -806,6 +806,7 @@
 <ul>
 <li><strong>Treatment status</strong> — Unassessed, Not accepted, Accepted, Mitigated, etc.</li>
 <li><strong>Owner</strong> — the person responsible for reviewing the risk.</li>
+<li><strong>Category</strong> — the category assigned to the risk.</li>
 <li><strong>Overdue</strong> — displays only risks whose next review date has passed.</li>
 </ul>
 <blockquote>
@@ -814,6 +815,7 @@
 <p>For each risk, the list displays:</p>
 <ul>
 <li>The risk name;</li>
+<li>The category, hidden by default: display it with the <strong>Column visibility</strong> button;</li>
 <li>The owner;</li>
 <li>The probability and impact;</li>
 <li>The <strong>calculated score</strong>, with a color-coded badge indicating the risk level (Low, Medium, High, Critical);</li>
@@ -827,6 +829,7 @@
 <p>It contains:</p>
 <ul>
 <li>The risk <strong>name</strong> and <strong>description</strong>;</li>
+<li>The <strong>category</strong>, which opens the list of the risks of this category;</li>
 <li>The <strong>owner</strong> and review frequency with the next review date;</li>
 <li>The assessment:<ul>
 <li><strong>Probability</strong> with its label and comment (standard formulas);</li>
@@ -858,6 +861,7 @@ button, opens a panel with an AI analysis of the risk. See <a href="../ai/#use">
 <ul>
 <li><strong>Name</strong> <em>(required)</em> — short, identifiable label for the risk;</li>
 <li><strong>Description</strong> — detailed description of the risk;</li>
+<li><strong>Category</strong> — free text used to classify the risk according to the organisation's own taxonomy (e.g. Strategic, Cyber security, Compliance). The list proposes the categories already assigned to other risks; type a new value to create a category;</li>
 <li><strong>Owner</strong> — user responsible for the periodic review of the risk;</li>
 <li><strong>Review frequency</strong> — interval in months between two reviews. The next review date is calculated automatically if not entered manually.</li>
 </ul>

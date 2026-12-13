@@ -806,6 +806,7 @@
 <ul>
 <li><strong>Statut de traitement</strong> — Non évalué, Non accepté, Accepté, Mitigé, etc.</li>
 <li><strong>Propriétaire</strong> — la personne responsable de la revue du risque.</li>
+<li><strong>Catégorie</strong> — la catégorie attribuée au risque.</li>
 <li><strong>En retard</strong> — affiche uniquement les risques dont la date de prochaine revue est dépassée.</li>
 </ul>
 <blockquote>
@@ -814,6 +815,7 @@
 <p>Pour chaque risque, la liste affiche :</p>
 <ul>
 <li>Le nom du risque ;</li>
+<li>La catégorie, masquée par défaut : affichez-la avec le bouton <strong>Colonnes</strong> ;</li>
 <li>Le propriétaire ;</li>
 <li>La probabilité et l'impact ;</li>
 <li>Le <strong>score calculé</strong>, avec un badge coloré selon le niveau de risque (Faible, Moyen, Élevé, Critique) ;</li>
@@ -827,6 +829,7 @@
 <p>Il contient :</p>
 <ul>
 <li>Le <strong>nom</strong> et la <strong>description</strong> du risque ;</li>
+<li>La <strong>catégorie</strong>, qui ouvre la liste des risques de cette catégorie ;</li>
 <li>Le <strong>propriétaire</strong> et la fréquence de revue avec la date de prochaine revue ;</li>
 <li>L'évaluation :<ul>
 <li>La <strong>probabilité</strong> avec son libellé et son commentaire (formules standard) ;</li>
@@ -858,6 +861,7 @@ d'aide, ouvre un panneau d'analyse du risque par l'IA. Voir <a href="../ai/#use"
 <ul>
 <li><strong>Nom</strong> <em>(obligatoire)</em> — intitulé court et identifiable du risque ;</li>
 <li><strong>Description</strong> — description détaillée du risque ;</li>
+<li><strong>Catégorie</strong> — texte libre permettant de classer le risque selon la taxonomie propre à l'organisation (p. ex. Stratégique, Cybersécurité, Conformité). La liste propose les catégories déjà attribuées aux autres risques ; saisissez une nouvelle valeur pour créer une catégorie ;</li>
 <li><strong>Propriétaire</strong> — utilisateur responsable de la revue périodique du risque ;</li>
 <li><strong>Fréquence de revue</strong> — intervalle en mois entre deux revues. La date de prochaine revue est calculée automatiquement si elle n'est pas saisie manuellement.</li>
 </ul>

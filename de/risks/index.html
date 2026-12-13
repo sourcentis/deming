@@ -805,6 +805,7 @@
 <ul>
 <li><strong>Behandlungsstatus</strong> — Nicht bewertet, Nicht akzeptiert, Akzeptiert, Gemindert usw.</li>
 <li><strong>Verantwortlicher</strong> — die für die Überprüfung des Risikos verantwortliche Person.</li>
+<li><strong>Kategorie</strong> — die dem Risiko zugeordnete Kategorie.</li>
 <li><strong>Überprüfung überfällig</strong> — zeigt nur die Risiken an, deren nächstes Überprüfungsdatum überschritten ist.</li>
 </ul>
 <blockquote>
@@ -813,6 +814,7 @@
 <p>Für jedes Risiko zeigt die Liste:</p>
 <ul>
 <li>den Namen des Risikos;</li>
+<li>die Kategorie, standardmäßig ausgeblendet: blenden Sie sie über die Schaltfläche <strong>Spalten</strong> ein;</li>
 <li>den Verantwortlichen;</li>
 <li>die Wahrscheinlichkeit und die Auswirkung;</li>
 <li>den <strong>berechneten Score</strong> mit einem farbigen Abzeichen entsprechend der Risikostufe (Gering, Mittel, Hoch, Kritisch);</li>
@@ -826,6 +828,7 @@
 <p>Sie enthält:</p>
 <ul>
 <li>den <strong>Namen</strong> und die <strong>Beschreibung</strong> des Risikos;</li>
+<li>die <strong>Kategorie</strong>, die die Liste der Risiken dieser Kategorie öffnet;</li>
 <li>den <strong>Verantwortlichen</strong> und die Überprüfungshäufigkeit mit dem nächsten Überprüfungsdatum;</li>
 <li>die Bewertung:<ul>
 <li>die <strong>Wahrscheinlichkeit</strong> mit ihrer Bezeichnung und ihrem Kommentar (Standardformeln);</li>
@@ -857,6 +860,7 @@ ein Fenster mit einer KI-Analyse des Risikos. Siehe <a href="../ai/#use">Die Ana
 <ul>
 <li><strong>Name</strong> <em>(Pflichtfeld)</em> — kurze, eindeutige Bezeichnung des Risikos;</li>
 <li><strong>Beschreibung</strong> — ausführliche Beschreibung des Risikos;</li>
+<li><strong>Kategorie</strong> — Freitext zur Einordnung des Risikos nach der eigenen Taxonomie der Organisation (z. B. Strategisch, Cybersicherheit, Compliance). Die Liste schlägt die bereits anderen Risiken zugeordneten Kategorien vor; geben Sie einen neuen Wert ein, um eine Kategorie anzulegen;</li>
 <li><strong>Verantwortlicher</strong> — Benutzer, der für die periodische Überprüfung des Risikos verantwortlich ist;</li>
 <li><strong>Überprüfungshäufigkeit</strong> — Intervall in Monaten zwischen zwei Überprüfungen. Das nächste Überprüfungsdatum wird automatisch berechnet, wenn es nicht manuell eingegeben wird.</li>
 </ul>

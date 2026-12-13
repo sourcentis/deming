@@ -1560,6 +1560,11 @@ A risk with <em>Mitigated</em> status must be linked to at least one security co
 <td>Detailed description of the risk</td>
 </tr>
 <tr>
+<td><code>category</code></td>
+<td>string | null</td>
+<td>Free category used to classify the risk (risk taxonomy)</td>
+</tr>
+<tr>
 <td><code>owner_id</code></td>
 <td>integer | null</td>
 <td>Reference to <code>users.id</code> — person responsible for the periodic review</td>
@@ -1685,6 +1690,7 @@ A risk with <em>Mitigated</em> status must be linked to at least one security co
 <span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Unauthorised access to sensitive data&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Risk of data exfiltration via compromised credentials.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;category&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Cyber security&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;owner_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;probability&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;impact&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
