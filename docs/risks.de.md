@@ -39,8 +39,8 @@ Die Liste kann gefiltert werden nach:
 Für jedes Risiko zeigt die Liste:
 
 - den Namen des Risikos;
+- die Kategorie, standardmäßig ausgeblendet: blenden Sie sie über die Schaltfläche **Spalten** ein;
 - den Verantwortlichen;
-- die Kategorie;
 - die Wahrscheinlichkeit und die Auswirkung;
 - den **berechneten Score** mit einem farbigen Abzeichen entsprechend der Risikostufe (Gering, Mittel, Hoch, Kritisch);
 - den Behandlungsstatus;

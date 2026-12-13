@@ -40,8 +40,8 @@ The list can be filtered by:
 For each risk, the list displays:
 
 - The risk name;
+- The category, hidden by default: display it with the **Column visibility** button;
 - The owner;
-- The category;
 - The probability and impact;
 - The **calculated score**, with a color-coded badge indicating the risk level (Low, Medium, High, Critical);
 - The treatment status;

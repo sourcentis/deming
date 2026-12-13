@@ -41,8 +41,8 @@ La liste peut être filtrée par :
 Pour chaque risque, la liste affiche :
 
 - Le nom du risque ;
+- La catégorie, masquée par défaut : affichez-la avec le bouton **Colonnes** ;
 - Le propriétaire ;
-- La catégorie ;
 - La probabilité et l'impact ;
 - Le **score calculé**, avec un badge coloré selon le niveau de risque (Faible, Moyen, Élevé, Critique) ;
 - Le statut de traitement ;
