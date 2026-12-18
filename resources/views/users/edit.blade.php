@@ -50,6 +50,7 @@
 	    				<option {{ (old('language',$user->language) =='en') ? 'selected' : ''}} >en</option>
 	    				<option {{ (old('language',$user->language) =='es') ? 'selected' : ''}} >es</option>
                         <option {{ (old('language',$user->language) =='fr') ? 'selected' : ''}} >fr</option>
+                        <option {{ (old('language',$user->language) =='sv') ? 'selected' : ''}} >sv</option>
 	    			</select>
 				</div>
 			</div>

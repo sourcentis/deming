@@ -44,6 +44,7 @@
 	    				<option {{ old('language',Auth::user()->language)=='en' ? 'selected' : ''}} >en</option>
 	    				<option {{ old('language',Auth::user()->language)=='es' ? 'selected' : ''}} >es</option>
 	    				<option {{ old('language',Auth::user()->language)=='fr' ? 'selected' : ''}} >fr</option>
+	    				<option {{ old('language',Auth::user()->language)=='sv' ? 'selected' : ''}} >sv</option>
 	    			</select>
 				</div>
 			</div>

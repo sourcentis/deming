@@ -1,0 +1,61 @@
+<?php
+return [
+    'confirm' => 'Bekräfta borttagning?',
+
+    'accept' => 'Godkänn',
+    'active' => 'Aktiv',
+    'cancel' => 'Avbryt',
+    'check' => 'Kontrollera',
+    'create' => 'Skapa',
+    'clone' => 'Kopiera',
+    'close' => 'Stäng',
+    'delete' => 'Ta bort',
+    'download' => 'Ladda ner',
+    'edit' => 'Redigera',
+    'export' => 'Exportera',
+    'history' => 'Historik',
+    'import' => 'Importera',
+    'make' => 'Genomför',
+    'manage' => 'Hantera',
+    'new' => 'Ny',
+    'plan' => 'Planera',
+    'reject' => 'Avvisa',
+    'save' => 'Spara',
+    'search_results' => 'Sökresultat',
+    'show' => 'Visa',
+    'test' => 'Testa',
+    'unplan' => 'Avplanera',
+    'validate' => 'Validera',
+
+    'once' => 'En gång',
+    'weekly' => 'Veckovis',
+    'monthly' => 'Månadsvis',
+    'quarterly' => 'Kvartalsvis',
+    'biannually' => 'Halvårsvis',
+    'annually' => 'Årligen',
+
+    'next' => 'Nästa',
+    'previous' => 'Föregående',
+    'more_info' => 'Mer info',
+
+    'green' => 'Grön',
+    'orange' => 'Orange',
+    'red' => 'Röd',
+
+    'fail' => 'Ej godkänd',
+    'alert' => 'Varning',
+    'success' => 'Godkänd',
+    'unknown' => 'Okänd',
+    'to_validate' => 'Att validera',
+
+    'date' => 'Datum',
+
+    'never' => 'Aldrig',
+    'day' => 'Dagligen',
+    'week' => 'Veckovis',
+    'month' => 'Månadsvis',
+    'months' => 'mån.',
+
+    'my_data' => 'Mina data',
+    'all_data' => 'Alla data',
+];

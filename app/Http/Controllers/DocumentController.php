@@ -24,7 +24,11 @@ class DocumentController extends Controller
 
         if ($id === 1) {
             // return default model
-            return response()->download(storage_path('app/models/control_'. Auth::user()->language .'.docx'));
+            $template = storage_path('app/models/control_' . Auth::user()->language . '.docx');
+            if (! file_exists($template)) {
+                $template = storage_path('app/models/control_en.docx');
+            }
+            return response()->download($template);
         }
         if ($id === 2) {
             // check exists new model
@@ -35,7 +39,11 @@ class DocumentController extends Controller
         }
         if ($id === 3) {
             // return default model
-            return response()->download(storage_path('app/models/pilotage_'. Auth::user()->language .'.docx'));
+            $template = storage_path('app/models/pilotage_' . Auth::user()->language . '.docx');
+            if (! file_exists($template)) {
+                $template = storage_path('app/models/pilotage_en.docx');
+            }
+            return response()->download($template);
         }
         if ($id === 4) {
             // check exists new model

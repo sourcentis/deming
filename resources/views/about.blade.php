@@ -56,6 +56,21 @@
     <h2>Código abierto</h2>
 
     <p>Distribuido bajo la licencia <a href="https://www.gnu.org/licenses/licenses.html">GPL</a>, Deming se adapta a las necesidades de las empresas que buscan la mejora continua de su seguridad de la información. Para obtener más información sobre su uso y sus funciones, consulta la <a href="https://sourcentis.github.io/deming/">documentación de usuario</a> (en inglés) y el <a href="https://github.com/sourcentis">GitHub</a> del proyecto.</p>
+@elseif(Auth::User()->language==="sv")
+    <h1>Om Deming</h1>
+
+    <p><strong>Deming</strong> är ett projekt med öppen källkod utformat för att underlätta arbetet med informationssäkerhet. Det ger organisationer de verktyg som behövs för att effektivt övervaka och följa upp sina säkerhetskontroller och samtidigt optimera förvaltningen av sitt ledningssystem för informationssäkerhet (LIS).</p>
+
+    <h2>Huvudfunktioner</h2>
+    <ul>
+        <li>Uppföljning av informationssäkerhetens resultat.</li>
+        <li>Planering och hantering av säkerhetsåtgärder och kontroller.</li>
+        <li>Generering av detaljerade rapporter för välgrundade beslut.</li>
+    </ul>
+
+    <h2>Öppen källkod</h2>
+
+    <p>Deming distribueras under licensen <a href="https://www.gnu.org/licenses/licenses.html">GPL</a> och anpassar sig efter behoven hos organisationer som strävar efter ständiga förbättringar inom informationssäkerhet. För mer information om användning och funktioner, se <a href="https://sourcentis.github.io/deming/">användardokumentationen</a> (på engelska) och projektets sida på <a href="https://github.com/sourcentis">GitHub</a>.</p>
 @else
     <h1>About Deming</h1>
 

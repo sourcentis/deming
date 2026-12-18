@@ -94,6 +94,9 @@ class ReportController extends Controller
         $template_filename = storage_path('app/models/pilotage_.docx');
         if (! file_exists($template_filename)) {
             $template_filename = storage_path('app/models/pilotage_' . Auth::user()->language . '.docx');
+            if (! file_exists($template_filename)) {
+                $template_filename = storage_path('app/models/pilotage_en.docx');
+            }
         }
 
         // create templateProcessor

@@ -80,6 +80,19 @@ const dtLanguages = {
         paginate: { first: '«', last: '»', next: '›', previous: '‹' },
         buttons: { colvis: 'Columnas', copy: 'Copiar', excel: 'Exportar' },
     },
+    sv: {
+        decimal: ',',
+        emptyTable: 'Inga data tillgängliga',
+        info: '_START_ till _END_ av _TOTAL_ poster',
+        infoEmpty: '0 poster',
+        infoFiltered: '(filtrerat från totalt _MAX_ poster)',
+        lengthMenu: '_MENU_ poster per sida',
+        loadingRecords: 'Laddar...',
+        search: 'Sök:',
+        zeroRecords: 'Inga matchande poster hittades',
+        paginate: { first: '«', last: '»', next: '›', previous: '‹' },
+        buttons: { colvis: 'Kolumner', copy: 'Kopiera', excel: 'Exportera' },
+    },
 };
 const lang = (document.documentElement.lang || 'en').substring(0, 2);
 if (dtLanguages[lang]) {
