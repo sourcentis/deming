@@ -56,7 +56,7 @@ class UserController extends Controller
 
         // Validate request data
         $this->validate($request, [
-            'login' => 'required|unique:users|min:1|max:30',
+            'login' => 'required|unique:users|min:1|max:64',
             'name' => 'required|min:1|max:90',
             'title' => 'required|min:1|max:30',
             'email' => 'required|unique:users|email:rfc',
@@ -138,7 +138,7 @@ class UserController extends Controller
 
         // Validate request data
         $this->validate($request, [
-            'login' => 'required|min:1|max:30|unique:users,login,'.$user->id,
+            'login' => 'required|min:1|max:64|unique:users,login,'.$user->id,
             'name' => 'required|min:1|max:90',
             'title' => 'nullable|min:1|max:30',
             'email' => 'required|email:rfc|unique:users,email,'.$user->id,
