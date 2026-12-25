@@ -68,6 +68,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Security: `.env.example` no longer contains an `APP_KEY`. Docker installations
+  whose `.env` file was copied from it, up to version 2026.12.14, all used the
+  same public key, which allowed anyone to sign in to the API as an existing
+  account with the API role and to create an administrator. A new key is
+  generated on the first start, and the container refuses to start with the
+  public key: see "APP_KEY is the publicly known key" in `DOCKER.md` to replace
+  it. The mail and AI secrets must then be entered again. Reported by
+  [musicurgy](https://github.com/musicurgy).
+- API: the token returned by `/api/login` is accepted again; every request was
+  refused with a 401 error since the migration to Passport 13.
 - Controls: a user assigned to a control through a group can download its
   evidence, and delete it while the control is not realised, which were refused
   with a 403 error.

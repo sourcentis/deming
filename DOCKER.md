@@ -109,6 +109,7 @@ nano .env
 #     APP_URL      — the PUBLIC URL via HAProxy (e.g. https://deming.example.com),
 #                    NOT http://SERVER_IP:8000 nor http://localhost:8000
 #     ASSET_URL    — same public URL as APP_URL
+#   Leave APP_KEY empty: a key is generated on the first start
 
 # 3. docker/custom/deming.php, Kernel.php and app.php already exist in the repo
 #    cloned above — nothing to create, they are bind-mounted as-is.
@@ -155,7 +156,7 @@ DB_PASSWORD=your_password
 # ── Application ──────────────────────────────────────────
 APP_NAME=Deming
 APP_ENV=production      # actual runtime behavior (debug page, log level, etc.)
-APP_KEY=                # Auto-generated on first boot if empty
+APP_KEY=                # Leave empty: generated on first boot and written here
 APP_DEBUG=false          # true only for local troubleshooting
 APP_URL=https://deming.example.com   # public URL via HAProxy
 ASSET_URL=https://deming.example.com # public URL via HAProxy
@@ -902,6 +903,26 @@ The `|| echo "... skipped"` guards in `entrypoint.sh` (around
 `uploadiso27001db.sh` and `userdemo.sh`) prevent optional scripts from killing the
 startup. If a mandatory script fails (e.g. `resetdb.sh`, `initialdb.sh`), check its
 output for the root cause.
+
+### APP_KEY is the publicly known key
+
+Up to version 2026.12.14, `.env.example` contained a complete `APP_KEY`, so every
+`.env` file copied from it uses a key that is public. Anyone can then sign in to the
+API as an existing account with the API role. The container now refuses to start with
+this key. To replace it:
+
+1. In `/opt/deming/.env`, leave the value empty: `APP_KEY=`. Do not set `APP_KEY` in
+   `docker-compose.yml`, nor the old key in `APP_PREVIOUS_KEYS`.
+2. Restart the container (`docker restart deming-app`): a new key is generated and
+   written to the `.env` file. Accounts and passwords are kept, users sign in again.
+3. Enter again the mail password, the DKIM passphrase and the AI key in the settings:
+   they were encrypted with the old key.
+4. If an account with the API role existed, look for unknown accounts, unexpected
+   roles and changes in the user list and the audit log.
+
+If `.env` is not bind-mounted, the generated key is lost when the container is
+recreated: mount the file, or set your own `APP_KEY` in the container environment
+(`echo "base64:$(openssl rand -base64 32)"`).
 
 ### Nginx "conflicting server name" warning
 
