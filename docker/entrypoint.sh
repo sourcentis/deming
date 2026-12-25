@@ -17,8 +17,34 @@ echo "MySQL is ready."
 chown -R www-data:www-data /var/www/deming/storage /var/www/deming/bootstrap/cache
 chmod -R 775 /var/www/deming/storage /var/www/deming/bootstrap/cache
 
-# APP_KEY — générer seulement si absent
-grep -q '^APP_KEY=base64:' .env || php artisan key:generate --no-interaction
+# APP_KEY — générer seulement si absente, puis refuser de démarrer sans une clé
+# propre à l'instance : avec une clé connue de tous, n'importe qui peut forger le
+# cookie d'authentification de l'API.
+APP_KEY_STATUS=0
+php docker/check-app-key.php || APP_KEY_STATUS=$?
+
+if [ "${APP_KEY_STATUS}" = "10" ]; then
+    echo "🔑 APP_KEY is not set, generating a new one..."
+    grep -q '^APP_KEY=' .env || printf '\nAPP_KEY=\n' >> .env
+    php artisan key:generate --force --no-interaction
+    APP_KEY_STATUS=0
+    php docker/check-app-key.php || APP_KEY_STATUS=$?
+fi
+
+if [ "${APP_KEY_STATUS}" != "0" ]; then
+    case "${APP_KEY_STATUS}" in
+        10) echo "❌ APP_KEY is not set and could not be written to the .env file." ;;
+        11) echo "❌ APP_KEY is the publicly known key of .env.example (up to version 2026.12.14)."
+            echo "   It allows anyone to sign in to the API. Replace it now." ;;
+        12) echo "❌ APP_KEY is malformed." ;;
+        *)  echo "❌ APP_KEY could not be checked (see the error above)." ;;
+    esac
+    echo "   Leave APP_KEY= empty in the .env file, remove it from the container environment"
+    echo "   and from APP_PREVIOUS_KEYS, then start again: a new key is generated."
+    echo "   The mail and AI secrets must then be entered again in the settings."
+    echo "   See \"APP_KEY is the publicly known key\" in DOCKER.md."
+    exit 1
+fi
 
 # Initialisation DB
 bash /etc/resetdb.sh

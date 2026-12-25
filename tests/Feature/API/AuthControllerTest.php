@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Artisan;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
-    Passport::$clientUuids = false;
     Artisan::call('passport:install', ['--no-interaction' => true]);
 });
 
@@ -23,6 +22,25 @@ test('login with valid credentials returns token', function () {
 
     $response->assertStatus(200)
         ->assertJsonStructure(['token']);
+});
+
+test('the token returned by login opens the API', function () {
+    // Passport refuses a user whose id is the one of the OAuth client: here, the first user
+    User::factory()->admin()->create();
+    $user = User::factory()->apiUser()->create([
+        'password' => bcrypt('secret123'),
+    ]);
+
+    $token = $this->postJson('/api/login', [
+        'email' => $user->email,
+        'password' => 'secret123',
+    ])->json('token');
+
+    // Forget the session opened by the login: only the token must authenticate
+    $this->app['auth']->forgetGuards();
+    $this->flushSession();
+
+    $this->withToken($token)->getJson('/api/domains')->assertOk();
 });
 
 test('login with invalid credentials returns 401', function () {
