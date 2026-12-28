@@ -27,7 +27,8 @@ RUN apt-get update \
   && php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer \
   && rm /tmp/composer-setup.php \
   && rm -rf /var/lib/apt/lists/*
-
+  
+RUN printf '[client]\nskip-ssl-verify-server-cert\n' > /etc/mysql/mariadb.conf.d/99-client-ssl.cnf
 RUN touch /etc/mailname
 RUN echo "sender@yourdomain.org" > /etc/mailname
 RUN echo "* * * * * root cd /var/www/deming && php artisan schedule:run >> /dev/null 2>&1" >> /etc/crontab
