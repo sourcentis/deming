@@ -62,7 +62,7 @@
 				<td>
                     <a id="{{ $control->clause }}" href="/alice/show/{{ $control->id }}">
 					@if (strlen($control->clause)==0)
-						None
+						{{ trans('common.none') }}
 					@else
 						{{ $control->clause }}
 					@endif

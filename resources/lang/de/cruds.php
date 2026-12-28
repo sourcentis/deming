@@ -478,7 +478,7 @@ return [
 
         // Seitentitel
         'list' => 'Risikoliste',
-        'title_singular' => 'Risk',
+        'title_singular' => 'Risiko',
         'create' => 'Neues Risiko',
         'edit' => 'Risiko bearbeiten',
         'matrix' => 'Risikomatrix',

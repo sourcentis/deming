@@ -190,17 +190,17 @@
 					 </select>
 				</div>
                 <div class="col-lg-1 col-md-2 text-md-end">
-		    		<strong>Status</strong>
+		    		<strong>{{ trans('common.status') }}</strong>
 	    		</div>
 				<div class="col-lg-2 col-xl-1 col-md-2">
                     <select class="form-select select2" id="status" name="status">
-						<option value="0" {{ $measure->status==0 ? "selected" : ""}}>Todo</option>
-						<option value="1" {{ $measure->status==1 ? "selected" : ""}}>Proposed</option>
-						<option value="2" {{ $measure->status==2 ? "selected" : ""}}>Done</option>
+						<option value="0" {{ $measure->status==0 ? "selected" : ""}}>{{ trans('common.todo') }}</option>
+						<option value="1" {{ $measure->status==1 ? "selected" : ""}}>{{ trans('common.proposed') }}</option>
+						<option value="2" {{ $measure->status==2 ? "selected" : ""}}>{{ trans('common.done') }}</option>
 					 </select>
 	    		</div>
                 <div class="col-lg-1 col-md-2 text-md-end">
-		    		<strong>Next ID</strong>
+		    		<strong>{{ trans('common.next_id') }}</strong>
 		    	</div>
 				<div class="col-lg-2 col-xl-1 col-md-2">
                     <select class="form-select select2" id="next_id" name="next_id">

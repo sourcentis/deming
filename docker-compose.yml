@@ -185,7 +185,7 @@ services:
   # Database service: MySQL, used by Deming
   # ============================================================
   mysql:
-    image: mysql:9.5           # version pinned by the Deming project (tested compatibility)
+    image: mysql:9.7           # version pinned by the Deming project (tested compatibility)
     container_name: deming-mysql
       #   fixed name rather than the auto-generated name (<stack>-mysql-1): easier to
       #   find for "docker exec" commands (backup, direct SQL access, etc.)

@@ -1,6 +1,6 @@
 <?php
 return [
-    'home' => 'Home',
+    'home' => 'Startseite',
     'attributes' => 'Attribute',
     'domains' => 'Domänen',
     'measures' => 'Maßnahmen',
@@ -21,17 +21,19 @@ return [
     'configuration' => [
         'title' => 'Konfiguration',
         'users' => 'Benutzer',
+        'groups' => 'Gruppen',
+        'scoring' => 'Risikobewertung',
         'reports' => 'Reports',
         'import' => "Import",
         'documents' => 'Dokumente',
-        'models' => 'Models',
+        'models' => 'Vorlagen',
         'notifications' => 'Benachrichtigungen',
         'ai' => 'KI',
         'parameters' => 'Einstellungen',
         'templates' => 'Vorlagen'
     ],
     'test' => 'Sie befinden sich in einer Test-Umgebung - Die Daten sind fiktiv',
-    'logout' => 'Logout',
+    'logout' => 'Abmelden',
     'risks' => 'Risiken',
     'risks_matrix' => 'Risikomatrix',
     'exceptions' => 'Ausnahmen',
