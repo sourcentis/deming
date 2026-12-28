@@ -20,7 +20,7 @@
     	<div class="row">
             <div class="col-lg-6 col-md-7">
                 <div class="input-group">
-                    <span class="input-group-text">Select model</span>
+                    <span class="input-group-text">{{ trans('common.select_model') }}</span>
                     <select class="form-select select2" name="model" id="model">
                         <option></option>
                         @foreach($models as $model)
@@ -39,7 +39,7 @@
             <div class="col-lg-7 col-md-9">
                 {{ trans('cruds.imports.or') }}
                 <div class="input-group">
-                    <span class="input-group-text">Select import file:</span>
+                    <span class="input-group-text">{{ trans('common.select_import_file') }}</span>
                     <input class="form-control" name="file" type="file" id="file"/>
                 </div>
     		</div>
@@ -73,10 +73,10 @@
             <table class="table table-striped border table-sm">
                 <thead>
                     <tr>
-                        <th>Column</th>
-                        <th>Name</th>
-                        <th>Type</th>
-                        <th>Description</th>
+                        <th>{{ trans('common.column') }}</th>
+                        <th>{{ trans('common.name') }}</th>
+                        <th>{{ trans('common.type') }}</th>
+                        <th>{{ trans('common.description') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -142,7 +142,7 @@
 function downloadModel() {
     const model = document.getElementById('model').value;
     if (!model) {
-        alert('Please select a model.');
+        alert(@json(trans('common.select_model_required')));
         return;
     }
     window.location.href = `/alice/download?model=${encodeURIComponent(model)}`;
@@ -150,11 +150,11 @@ function downloadModel() {
 
 function checkImport() {
     if (!document.getElementById('model').value && !document.getElementById('file').value) {
-        alert('Please select a model or an import file.');
+        alert(@json(trans('common.select_model_or_file')));
         return false;
     }
     if ($('#clean').is(':checked'))
-        return confirm('Do you want to remove all other measures and controls  ?');
+        return confirm(@json(trans('common.confirm_remove_all')));
     return true;
 }
 

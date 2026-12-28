@@ -97,7 +97,7 @@
             <i class="bi bi-sliders"></i><span class="menu-text">{{ trans("menu.configuration.parameters") }}</span>
         </a>
         <a href="/logs" class="{{ request()->is('logs*') ? 'active' : '' }}">
-            <i class="bi bi-journal-text"></i><span class="menu-text">Logs</span>
+            <i class="bi bi-journal-text"></i><span class="menu-text">{{ trans('common.logs') }}</span>
         </a>
         @endif
     </div>

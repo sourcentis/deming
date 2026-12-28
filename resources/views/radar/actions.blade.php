@@ -10,21 +10,21 @@
         <div class="col-md-9">
             <div class="row">
                 <div class="col-auto">
-                    <strong>Period</strong>
+                    <strong>{{ trans('common.period') }}</strong>
                     <div class="input-group">
-                        <span class="input-group-text">Start</span>
+                        <span class="input-group-text">{{ trans('common.start') }}</span>
                         <input class="form-control" type="date" id="start" name="start" value="{{ $start }}"/>
                     </div>
                 </div>
                 <div class="col-auto">
                     <br>
                     <div class="input-group">
-                        <span class="input-group-text">End</span>
+                        <span class="input-group-text">{{ trans('common.end') }}</span>
                         <input class="form-control" type="date" id="end" name="end" value="{{ $end }}"/>
                     </div>
                 </div>
                 <div class="col-md-8 col-lg-4">
-                    <strong>Scope</strong>
+                    <strong>{{ trans('common.scope') }}</strong>
                     <select class="form-select select2" id='scope' name="scope">
                         <option value="">-- {{ trans("cruds.action.fields.choose_scope")}} --</option>
                         @foreach ($scopes as $scope)
@@ -135,13 +135,13 @@ document.addEventListener("DOMContentLoaded", function () {
         labels: labels,
         datasets: [
             {
-                label: 'Open',
+                label: @json(trans('common.open')),
                 data: chartData.map(d => d.open),
                 backgroundColor: chartData.map(d => colors[d.type - 1]),
                 stack: 'Stack 0'
             },
             {
-                label: 'Closed',
+                label: @json(trans('common.closed')),
                 data: chartData.map(d => d.closed),
                 backgroundColor: '#bdbdbd',
                 stack: 'Stack 0'

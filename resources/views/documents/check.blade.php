@@ -46,10 +46,10 @@
                 @if ($doc->hash_valid)
                     <span style="color: green;">OK</span>
                 @else
-                    <span style="color: red">HASH FAILS</span>
+                    <span style="color: red">{{ trans('common.hash_fails') }}</span>
                 @endif
             @else
-                <span style="color: red">MISSING</span>
+                <span style="color: red">{{ trans('common.missing') }}</span>
             @endif
             </b>
         </td>
