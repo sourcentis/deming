@@ -1,4 +1,4 @@
-FROM php:8.4-fpm-bookworm
+FROM php:8.4-fpm-trixie
 
 ARG APP_VERSION=dev
 LABEL org.opencontainers.image.version="${APP_VERSION}"
