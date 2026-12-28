@@ -14,7 +14,7 @@ return [
     */
 
     'reset' => '¡Se ha restablecido tu contraseña!',
-    'sent' => '¡Te hemos enviado por correo electrónico el enlace para restablecer la contraseña!',
+    'sent' => 'Si existe una cuenta con esta dirección, se ha enviado un enlace para restablecer la contraseña.',
     'throttled' => 'Espera antes de volver a intentarlo.',
     'token' => 'Este token de restablecimiento de contraseña no es válido.',
     'user' => "No encontramos ningún usuario con esa dirección de correo electrónico.",

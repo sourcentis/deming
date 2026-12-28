@@ -72,3 +72,14 @@ test('accessing protected route without auth returns 401', function () {
 
     $response->assertStatus(401);
 });
+
+test('a disabled account cannot get a token', function () {
+    User::factory()->create([
+        'email' => 'disabled@acme.example',
+        'password' => bcrypt('password'),
+        'role' => User::ROLE_DISABLED,
+    ]);
+
+    $this->postJson('/api/login', ['email' => 'disabled@acme.example', 'password' => 'password'])
+        ->assertStatus(401);
+});

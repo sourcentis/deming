@@ -92,6 +92,13 @@ class SocialiteController extends Controller
             // Search user by email
             if ($socialite_user->email) {
                 $user = User::query()->whereEmail($socialite_user->email)->first();
+
+                // The database may ignore accents: refuse look-alike emails
+                if ($user && ! User::sameIdentifier($user->email, $socialite_user->email)) {
+                    Log::warning("Look-alike email refused: '{$socialite_user->email}' is not '{$user->email}'");
+                    $user = null;
+                    $allow_createUser = false;
+                }
             } else {
                 Log::warning('User has no attribute email');
             }

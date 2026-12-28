@@ -68,6 +68,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Security: the password reset routes (`/password/*`) are closed. Their pages had
+  not worked since 2022, but the requests were still accepted. An administrator
+  sets a new password from the user page.
+- Security: should these routes be opened again, the password reset link is built
+  from `APP_URL` and no longer from the `Host` header of the request, which let an
+  attacker receive the reset token. No link is sent while `APP_URL` is empty.
+- Security: likewise, a password reset no longer opens a session, is refused for
+  a disabled account, and gives the same answer whether an account exists or not.
+- Security: the API login refuses disabled accounts.
+- Security: LDAP and SSO logins refuse a login or an email that differs from the
+  local account by its accents (`víctim` could open the session of `victim` on
+  MySQL and MariaDB).
 - Security: `.env.example` no longer contains an `APP_KEY`. Docker installations
   whose `.env` file was copied from it, up to version 2026.12.14, all used the
   same public key, which allowed anyone to sign in to the API as an existing

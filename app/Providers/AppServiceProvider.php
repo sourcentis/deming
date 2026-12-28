@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use DB;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -55,6 +56,11 @@ class AppServiceProvider extends ServiceProvider
         ) {
             URL::forceScheme('https');
         }
+
+        // Lien de réinitialisation construit sur APP_URL, jamais sur l'en-tête Host
+        // de la requête, que l'attaquant contrôle
+        ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim((string) config('app.url'), '/')
+            . route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
 
         if (config('app.debug')) {
             DB::listen(function ($query) {
