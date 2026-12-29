@@ -439,6 +439,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Schedule a measurement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      Spread the planned dates
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -961,6 +976,126 @@ completion date, observations, evidence, note, score and indicator.</p>
 <p>"Cancel", You are returned to the <a href="#show">measurement display screen</a></p>
 </li>
 </ul>
+<h3 id="schedule">Spread the planned dates<a class="headerlink" href="#schedule" title="Permanent link">&para;</a></h3>
+<p>The command</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls
+</code></pre></div>
+<p>spreads the planned dates of the measurements to do evenly over the next 12 months, from today.</p>
+<p>By default, it only displays the current and new dates: nothing is saved. With <code>--force</code>, the new dates
+are saved in a single transaction, and each modified measurement is recorded in the
+<a href="../config/#logs">logs</a> under the user with identifier 1.</p>
+<h4 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--order=interleaved</code></td>
+<td>Mixes the domains throughout the year (default)</td>
+</tr>
+<tr>
+<td><code>--order=sequential</code></td>
+<td>Plans the domains one after another</td>
+</tr>
+<tr>
+<td><code>--domain="…"</code></td>
+<td>Only the measurements linked to this domain (exact title); can be repeated</td>
+</tr>
+<tr>
+<td><code>--scope="…"</code></td>
+<td>Only the measurements of this scope; can be repeated</td>
+</tr>
+<tr>
+<td><code>--extra-days=N</code></td>
+<td>Adds N days (0 to 365) to the maximum shift of each measurement (default: 0)</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Saves the new dates</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>--domain</code> or <code>--scope</code>, only the selected measurements are spread, over the whole 12 months.</p>
+<h4 id="schedule-order">Choosing the order<a class="headerlink" href="#schedule-order" title="Permanent link">&para;</a></h4>
+<p>The dates are spread evenly in both cases. <code>--order</code> only decides <strong>which measurement takes which date</strong>.</p>
+<p>In both orders, the measurements of a domain follow the clauses of the security measures (<code>A.5.2</code> before
+<code>A.5.10</code>). A measurement linked to several security measures is placed with the first domain and clause.</p>
+<p>Example with a domain A of four measurements and a domain B of two, from the first date to the last:</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>interleaved</code></td>
+<td>A.1</td>
+<td>B.1</td>
+<td>A.2</td>
+<td>A.3</td>
+<td>B.2</td>
+<td>A.4</td>
+</tr>
+<tr>
+<td><code>sequential</code></td>
+<td>A.1</td>
+<td>A.2</td>
+<td>A.3</td>
+<td>A.4</td>
+<td>B.1</td>
+<td>B.2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>interleaved</code></strong>: each domain is spread over the whole year, in proportion to its number of
+  measurements. Choose it to cover every domain regularly and to share the work between the teams
+  throughout the year.</li>
+<li><strong><code>sequential</code></strong>: a domain is finished before the next one starts, in the order of the titles:
+  <code>27001:2022</code>, then <code>27001:2022-5</code>, then <code>27001:2022-6</code>. Measurements without a security measure come
+  last. Choose it to work on one subject at a time, or when one domain must come before another.</li>
+</ul>
+<p>The order is a preference: each measurement must also stay close to its current date (see below). A
+measurement may therefore come before or after its place in the order. <code>--extra-days</code> gives more room to
+follow it.</p>
+<h4 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h4>
+<ul>
+<li>Each measurement moves by at most half its periodicity around its current date: ±6 months for an annual
+  measurement, ±3 months for a half-yearly one. For an odd number of months, the half is rounded down and
+  15 days are added: ±15 days for a monthly measurement.</li>
+<li><code>--extra-days=N</code> adds N days to this limit, before and after, whatever the periodicity. With
+  <code>--extra-days=60</code>, an annual measurement moves by up to 6 months and 60 days, and a monthly one by up to
+  75 days: combine it with <code>--domain</code> or <code>--scope</code> to limit its effect. The dates stay within the 12 months.</li>
+<li>A date falling on a weekend moves to the next Monday, or to the previous Friday when the Monday is
+  outside the allowed range.</li>
+<li>Late measurements, weekly and one-time measurements, those without periodicity or with a periodicity of
+  more than 12 months, those planned after the 12 months and those for which no date could be found are not
+  moved: they are listed apart.</li>
+</ul>
+<h4 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h4>
+<p>Display the plan with the domains one after another:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --order=sequential
+</code></pre></div>
+<p>Save this plan:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --order=sequential --force
+</code></pre></div>
+<p>Follow the order more closely, by allowing 60 more days of shift:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --order=sequential --extra-days=60
+</code></pre></div>
+<p>Spread only the measurements of two domains:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --domain=&quot;27001:2022&quot; --domain=&quot;27001:2022-5&quot;
+</code></pre></div>
 <h2 id="make">Making a measurement<a class="headerlink" href="#make" title="Permanent link">&para;</a></h2>
 <p>This screen allows you to perform a measurement.</p>
 <p>This screen contains:</p>

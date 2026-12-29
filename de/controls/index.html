@@ -439,6 +439,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Eine Kontrolle planen">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      Geplante Termine verteilen
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -961,6 +976,127 @@ Beobachtungen, Nachweise, Note, Score und Indikator.</p>
 <p>„Abbruch“, gelangen Sie zur <a href="#show">Anzeige der Kontrolle</a></p>
 </li>
 </ul>
+<h3 id="schedule">Geplante Termine verteilen<a class="headerlink" href="#schedule" title="Permanent link">&para;</a></h3>
+<p>Der Befehl</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls
+</code></pre></div>
+<p>verteilt die geplanten Termine der durchzuführenden Kontrollen gleichmäßig über die nächsten 12 Monate, ab heute.</p>
+<p>Standardmäßig zeigt er nur die aktuellen und die neuen Termine an: Es wird nichts gespeichert. Mit <code>--force</code> werden die
+neuen Termine in einer einzigen Transaktion gespeichert, und jede geänderte Kontrolle wird in den
+<a href="../config/#logs">Logs</a> unter dem Benutzer mit der Kennung 1 eingetragen.</p>
+<h4 id="optionen">Optionen<a class="headerlink" href="#optionen" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--order=interleaved</code></td>
+<td>Mischt die Domänen über das ganze Jahr (Standard)</td>
+</tr>
+<tr>
+<td><code>--order=sequential</code></td>
+<td>Plant die Domänen nacheinander</td>
+</tr>
+<tr>
+<td><code>--domain="…"</code></td>
+<td>Nur die Kontrollen dieser Domäne (genauer Titel); kann wiederholt werden</td>
+</tr>
+<tr>
+<td><code>--scope="…"</code></td>
+<td>Nur die Kontrollen dieses Geltungsbereichs; kann wiederholt werden</td>
+</tr>
+<tr>
+<td><code>--extra-days=N</code></td>
+<td>Erhöht die maximale Verschiebung jeder Kontrolle um N Tage (0 bis 365, Standard: 0)</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Speichert die neuen Termine</td>
+</tr>
+</tbody>
+</table>
+<p>Mit <code>--domain</code> oder <code>--scope</code> werden nur die ausgewählten Kontrollen verteilt, über die gesamten 12 Monate.</p>
+<h4 id="schedule-order">Die Reihenfolge wählen<a class="headerlink" href="#schedule-order" title="Permanent link">&para;</a></h4>
+<p>Die Termine werden in beiden Fällen gleichmäßig verteilt. <code>--order</code> bestimmt nur, <strong>welche Kontrolle welchen Termin
+erhält</strong>.</p>
+<p>In beiden Reihenfolgen folgen die Kontrollen einer Domäne den Klauseln der Sicherheitsmaßnahmen (<code>A.5.2</code> vor <code>A.5.10</code>).
+Eine Kontrolle, die mit mehreren Sicherheitsmaßnahmen verknüpft ist, wird nach der ersten Domäne und Klausel eingeordnet.</p>
+<p>Beispiel mit einer Domäne A mit vier Kontrollen und einer Domäne B mit zwei, vom ersten bis zum letzten Termin:</p>
+<table>
+<thead>
+<tr>
+<th>Reihenfolge</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>interleaved</code></td>
+<td>A.1</td>
+<td>B.1</td>
+<td>A.2</td>
+<td>A.3</td>
+<td>B.2</td>
+<td>A.4</td>
+</tr>
+<tr>
+<td><code>sequential</code></td>
+<td>A.1</td>
+<td>A.2</td>
+<td>A.3</td>
+<td>A.4</td>
+<td>B.1</td>
+<td>B.2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>interleaved</code></strong> (verschränkt): Jede Domäne wird im Verhältnis zur Anzahl ihrer Kontrollen über das ganze Jahr
+  verteilt. Geeignet, um alle Domänen regelmäßig abzudecken und die Arbeit der Teams über das Jahr zu verteilen.</li>
+<li><strong><code>sequential</code></strong> (nacheinander): Eine Domäne wird abgeschlossen, bevor die nächste beginnt, in der Reihenfolge der
+  Titel: <code>27001:2022</code>, dann <code>27001:2022-5</code>, dann <code>27001:2022-6</code>. Kontrollen ohne Sicherheitsmaßnahme kommen zuletzt.
+  Geeignet, um ein Thema nach dem anderen zu bearbeiten, oder wenn eine Domäne vor einer anderen kommen muss.</li>
+</ul>
+<p>Die Reihenfolge ist eine Präferenz: Jede Kontrolle muss auch nahe an ihrem aktuellen Termin bleiben (siehe unten). Eine
+Kontrolle kann daher vor oder nach ihrem Platz in der Reihenfolge liegen. <code>--extra-days</code> gibt mehr Spielraum, um sie
+einzuhalten.</p>
+<h4 id="regeln">Regeln<a class="headerlink" href="#regeln" title="Permanent link">&para;</a></h4>
+<ul>
+<li>Jede Kontrolle wird höchstens um die Hälfte ihrer Periodizität um ihren aktuellen Termin verschoben: ±6 Monate für eine
+  jährliche, ±3 Monate für eine halbjährliche Kontrolle. Bei einer ungeraden Anzahl von Monaten wird die Hälfte
+  abgerundet und um 15 Tage erhöht: ±15 Tage für eine monatliche Kontrolle.</li>
+<li><code>--extra-days=N</code> erhöht diese Grenze um N Tage, davor und danach, unabhängig von der Periodizität. Mit
+  <code>--extra-days=60</code> wird eine jährliche Kontrolle um höchstens 6 Monate und 60 Tage verschoben, eine monatliche um
+  höchstens 75 Tage: Mit <code>--domain</code> oder <code>--scope</code> lässt sich die Wirkung begrenzen. Die Termine bleiben innerhalb der
+  12 Monate.</li>
+<li>Ein Termin an einem Wochenende wird auf den folgenden Montag verschoben, oder auf den vorhergehenden Freitag, wenn
+  der Montag außerhalb des erlaubten Zeitraums liegt.</li>
+<li>Überfällige, wöchentliche und einmalige Kontrollen, Kontrollen ohne Periodizität oder mit einer Periodizität von mehr
+  als 12 Monaten, nach den 12 Monaten geplante Kontrollen und Kontrollen, für die kein Termin gefunden wurde, werden
+  nicht verschoben: Sie werden gesondert aufgelistet.</li>
+</ul>
+<h4 id="beispiele">Beispiele<a class="headerlink" href="#beispiele" title="Permanent link">&para;</a></h4>
+<p>Den Plan mit den Domänen nacheinander anzeigen:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --order=sequential
+</code></pre></div>
+<p>Diesen Plan speichern:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --order=sequential --force
+</code></pre></div>
+<p>Die Reihenfolge besser einhalten, mit 60 Tagen mehr Verschiebung:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --order=sequential --extra-days=60
+</code></pre></div>
+<p>Nur die Kontrollen von zwei Domänen verteilen:</p>
+<div class="highlight"><pre><span></span><code>php artisan deming:schedule-controls --domain=&quot;27001:2022&quot; --domain=&quot;27001:2022-5&quot;
+</code></pre></div>
 <h2 id="make">Eine Kontrolle durchführen<a class="headerlink" href="#make" title="Permanent link">&para;</a></h2>
 <p>Mit dieser Ansicht kann eine Sicherheitskontrolle durchgeführt werden.</p>
 <p>Diese Ansicht enthält:</p>
