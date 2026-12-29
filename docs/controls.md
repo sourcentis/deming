@@ -169,21 +169,79 @@ The command
 
 spreads the planned dates of the measurements to do evenly over the next 12 months, from today.
 
-* Each measurement moves by at most half its periodicity around its current date (for an odd number
-  of months, the half is rounded down and 15 days are added: ±15 days for a monthly measurement).
-* The measurements are sorted by domain, then by clause of the security measure. By default, the
-  domains are interleaved in proportion to their size; with `--order=sequential` they follow one
-  another.
+By default, it only displays the current and new dates: nothing is saved. With `--force`, the new dates
+are saved in a single transaction, and each modified measurement is recorded in the
+[logs](config.md#logs) under the user with identifier 1.
+
+#### Options
+
+| Option | Effect |
+|--------|--------|
+| `--order=interleaved` | Mixes the domains throughout the year (default) |
+| `--order=sequential` | Plans the domains one after another |
+| `--domain="…"` | Only the measurements linked to this domain (exact title); can be repeated |
+| `--scope="…"` | Only the measurements of this scope; can be repeated |
+| `--extra-days=N` | Adds N days (0 to 365) to the maximum shift of each measurement (default: 0) |
+| `--force` | Saves the new dates |
+
+With `--domain` or `--scope`, only the selected measurements are spread, over the whole 12 months.
+
+#### Choosing the order {#schedule-order}
+
+The dates are spread evenly in both cases. `--order` only decides **which measurement takes which date**.
+
+In both orders, the measurements of a domain follow the clauses of the security measures (`A.5.2` before
+`A.5.10`). A measurement linked to several security measures is placed with the first domain and clause.
+
+Example with a domain A of four measurements and a domain B of two, from the first date to the last:
+
+| Order | 1 | 2 | 3 | 4 | 5 | 6 |
+|-------|---|---|---|---|---|---|
+| `interleaved` | A.1 | B.1 | A.2 | A.3 | B.2 | A.4 |
+| `sequential` | A.1 | A.2 | A.3 | A.4 | B.1 | B.2 |
+
+* **`interleaved`**: each domain is spread over the whole year, in proportion to its number of
+  measurements. Choose it to cover every domain regularly and to share the work between the teams
+  throughout the year.
+* **`sequential`**: a domain is finished before the next one starts, in the order of the titles:
+  `27001:2022`, then `27001:2022-5`, then `27001:2022-6`. Measurements without a security measure come
+  last. Choose it to work on one subject at a time, or when one domain must come before another.
+
+The order is a preference: each measurement must also stay close to its current date (see below). A
+measurement may therefore come before or after its place in the order. `--extra-days` gives more room to
+follow it.
+
+#### Rules
+
+* Each measurement moves by at most half its periodicity around its current date: ±6 months for an annual
+  measurement, ±3 months for a half-yearly one. For an odd number of months, the half is rounded down and
+  15 days are added: ±15 days for a monthly measurement.
+* `--extra-days=N` adds N days to this limit, before and after, whatever the periodicity. With
+  `--extra-days=60`, an annual measurement moves by up to 6 months and 60 days, and a monthly one by up to
+  75 days: combine it with `--domain` or `--scope` to limit its effect. The dates stay within the 12 months.
 * A date falling on a weekend moves to the next Monday, or to the previous Friday when the Monday is
   outside the allowed range.
-* Late measurements, weekly and one-time measurements, measurements planned after the 12 months and
-  measurements for which no date could be found are not moved: they are listed apart.
-* `--domain=` (domain title) and `--scope=` limit the measurements concerned. Both can be repeated.
-  Only the selected measurements are spread.
+* Late measurements, weekly and one-time measurements, those without periodicity or with a periodicity of
+  more than 12 months, those planned after the 12 months and those for which no date could be found are not
+  moved: they are listed apart.
 
-By default, the command only displays the current and new dates. With `--force`, the new dates are
-saved in a single transaction, and each modified measurement is recorded in the [logs](config.md#logs)
-under the user with identifier 1.
+#### Examples
+
+Display the plan with the domains one after another:
+
+    php artisan deming:schedule-controls --order=sequential
+
+Save this plan:
+
+    php artisan deming:schedule-controls --order=sequential --force
+
+Follow the order more closely, by allowing 60 more days of shift:
+
+    php artisan deming:schedule-controls --order=sequential --extra-days=60
+
+Spread only the measurements of two domains:
+
+    php artisan deming:schedule-controls --domain="27001:2022" --domain="27001:2022-5"
 
 ## Making a measurement {#make}
 

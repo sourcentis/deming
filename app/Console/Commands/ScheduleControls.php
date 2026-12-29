@@ -18,6 +18,7 @@ class ScheduleControls extends Command
                             {--domain=* : Only the controls linked to this domain (title), repeatable}
                             {--scope=* : Only the controls of this scope, repeatable}
                             {--order=interleaved : interleaved (domains mixed) or sequential (domain after domain)}
+                            {--extra-days=0 : Days added to the maximum shift of each control (half its periodicity), 0 to 365}
                             {--force : Write the new dates (dry run otherwise)}';
 
     protected $description = 'Spread the planned dates of the controls to do evenly over the next 12 months';
@@ -27,6 +28,13 @@ class ScheduleControls extends Command
         $order = (string) $this->option('order');
         if (! in_array($order, [ControlSchedulingService::ORDER_INTERLEAVED, ControlSchedulingService::ORDER_SEQUENTIAL], true)) {
             $this->components->error("Unknown order: {$order} (interleaved or sequential)");
+
+            return self::FAILURE;
+        }
+
+        $extraDays = (string) $this->option('extra-days');
+        if (! ctype_digit($extraDays) || (int) $extraDays > ControlSchedulingService::MAX_EXTRA_DAYS) {
+            $this->components->error("Invalid --extra-days: {$extraDays} (0 to " . ControlSchedulingService::MAX_EXTRA_DAYS . ')');
 
             return self::FAILURE;
         }
@@ -45,7 +53,8 @@ class ScheduleControls extends Command
             Carbon::today(),
             $this->listOption('domain'),
             $this->listOption('scope'),
-            $order
+            $order,
+            (int) $extraDays
         );
 
         $this->components->info("Horizon: {$plan['start']} to {$plan['end']} ({$order} order)");

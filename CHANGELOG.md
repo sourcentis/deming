@@ -44,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   most half its periodicity, never to a weekend, in the order of the domains
   and clauses (domains interleaved by default, or one after the other with
   `--order=sequential`), and can be limited with `--domain=` and `--scope=`.
+  `--extra-days=` lets the controls move further, by the given number of days.
   Late, weekly and one-time controls, and those planned after the 12 months,
   are listed without being moved. The command only shows the new dates unless
   `--force` is given; the changes are then saved in a single transaction and

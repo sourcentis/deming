@@ -136,6 +136,22 @@ it('fails on an unknown order', function () {
         ->assertFailed();
 });
 
+it('moves a control further with --extra-days', function () {
+    $measure = scheduleCommandMeasure('2027-06-01', ['periodicity' => 1]);
+
+    $this->artisan('deming:schedule-controls', ['--force' => true])->assertSuccessful();
+    expect($measure->fresh()->plan_date)->toBe('2027-06-01');
+
+    $this->artisan('deming:schedule-controls', ['--extra-days' => '20', '--force' => true])->assertSuccessful();
+    expect($measure->fresh()->plan_date)->toBe('2027-07-06');
+});
+
+it('fails on an invalid number of extra days', function (string $value) {
+    $this->artisan('deming:schedule-controls', ['--extra-days' => $value])
+        ->expectsOutputToContain('Invalid --extra-days')
+        ->assertFailed();
+})->with(['-5', 'abc', '1.5', '', '366']);
+
 it('fails with --force when user 1 does not exist', function () {
     $this->admin->delete();
     $measure = scheduleCommandMeasure('2027-05-01');
