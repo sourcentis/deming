@@ -151,6 +151,20 @@ it('keeps monthly and quarterly controls in their own window', function () {
             ->betweenIncluded('2027-01-14', '2027-04-16'))->toBeTrue();
 });
 
+it('widens the window by the extra days', function (int $extraDays, bool $placed) {
+    // Single slot on 2027-07-06; the window of the monthly control ends on 2027-06-16
+    schedMeasure('2027-06-01', 1, [schedControl(schedDomain('A.5'), 'A.5.1')]);
+
+    $plan = (new ControlSchedulingService())->plan(schedToday(), extraDays: $extraDays);
+
+    expect(array_column($plan['scheduled'], 'new_date'))->toBe($placed ? ['2027-07-06'] : [])
+        ->and($plan['no_slot'])->toHaveCount($placed ? 0 : 1);
+})->with([[0, false], [19, false], [20, true], [365, true]]);
+
+it('rejects an invalid number of extra days', function (int $extraDays) {
+    (new ControlSchedulingService())->plan(schedToday(), extraDays: $extraDays);
+})->with([-1, 366])->throws(InvalidArgumentException::class);
+
 it('keeps the date of the controls left without a valid slot', function () {
     $domain = schedDomain('A.5');
     // 40 monthly controls on the same date: their window (31 days) holds about 3 slots

@@ -19,7 +19,8 @@ use InvalidArgumentException;
  *  - weekly (-1), one-time (0), empty or over 12 months periodicities are not
  *    moved and listed apart, as the controls planned after the horizon;
  *  - a control only moves within ±periodicity/2 of its current date (an odd
- *    number of months gives ⌊p/2⌋ months and 15 days) and within the horizon;
+ *    number of months gives ⌊p/2⌋ months and 15 days), widened by the extra days
+ *    on each side, and within the horizon;
  *  - the controls are sorted by domain title, then clause (natural order); a
  *    control linked to several security measures takes its smallest
  *    (domain title, clause) pair; ties are broken by scope, then id;
@@ -39,6 +40,9 @@ class ControlSchedulingService
     public const ORDER_INTERLEAVED = 'interleaved';
     public const ORDER_SEQUENTIAL = 'sequential';
 
+    /** Extra days accepted: a year already covers the whole horizon */
+    public const MAX_EXTRA_DAYS = 365;
+
     public const SKIP_WEEKLY = 'weekly';
     public const SKIP_ONE_TIME = 'one_time';
     public const SKIP_NO_PERIODICITY = 'no_periodicity';
@@ -47,6 +51,7 @@ class ControlSchedulingService
     /**
      * @param array<int, string> $domains domain titles; empty = all
      * @param array<int, string> $scopes scopes; empty = all
+     * @param int $extraDays days added to the maximum shift, on each side
      *
      * @return array{
      *     start: string,
@@ -62,10 +67,14 @@ class ControlSchedulingService
         CarbonInterface $today,
         array $domains = [],
         array $scopes = [],
-        string $order = self::ORDER_INTERLEAVED
+        string $order = self::ORDER_INTERLEAVED,
+        int $extraDays = 0
     ): array {
         if (! in_array($order, [self::ORDER_INTERLEAVED, self::ORDER_SEQUENTIAL], true)) {
             throw new InvalidArgumentException("Unknown order: {$order}");
+        }
+        if ($extraDays < 0 || $extraDays > self::MAX_EXTRA_DAYS) {
+            throw new InvalidArgumentException("Invalid number of extra days: {$extraDays}");
         }
 
         $start = CarbonImmutable::parse($today->toDateString());
@@ -101,7 +110,7 @@ class ControlSchedulingService
             } elseif ($plan->gt($end)) {
                 $result['beyond'][] = $item;
             } else {
-                [$lo, $hi] = $this->window($plan, $p);
+                [$lo, $hi] = $this->window($plan, $p, $extraDays);
                 $item['window_lo'] = max(0, (int) $start->diffInDays($lo, false));
                 $item['window_hi'] = min($days - 1, (int) $start->diffInDays($hi, false));
                 $items[] = $item;
@@ -233,14 +242,14 @@ class ControlSchedulingService
     }
 
     /**
-     * Window of ±periodicity/2 around the planned date.
+     * Window of ±(periodicity/2 + extra days) around the planned date.
      *
      * @return array{0: CarbonImmutable, 1: CarbonImmutable}
      */
-    private function window(CarbonImmutable $plan, int $periodicity): array
+    private function window(CarbonImmutable $plan, int $periodicity, int $extraDays): array
     {
         $months = intdiv($periodicity, 2);
-        $days = $periodicity % 2 === 1 ? 15 : 0;
+        $days = ($periodicity % 2 === 1 ? 15 : 0) + $extraDays;
 
         return [
             $plan->subMonthsNoOverflow($months)->subDays($days),

@@ -169,20 +169,80 @@ Der Befehl
 
 verteilt die geplanten Termine der durchzuführenden Kontrollen gleichmäßig über die nächsten 12 Monate, ab heute.
 
-* Jede Kontrolle wird höchstens um die Hälfte ihrer Periodizität um ihren aktuellen Termin verschoben (bei einer
-  ungeraden Anzahl von Monaten wird die Hälfte abgerundet und um 15 Tage erhöht: ±15 Tage für eine monatliche Kontrolle).
-* Die Kontrollen werden nach Domäne und dann nach Klausel der Sicherheitsmaßnahme sortiert. Standardmäßig werden die
-  Domänen im Verhältnis zu ihrer Größe verschränkt; mit `--order=sequential` folgen sie aufeinander.
+Standardmäßig zeigt er nur die aktuellen und die neuen Termine an: Es wird nichts gespeichert. Mit `--force` werden die
+neuen Termine in einer einzigen Transaktion gespeichert, und jede geänderte Kontrolle wird in den
+[Logs](config.de.md#logs) unter dem Benutzer mit der Kennung 1 eingetragen.
+
+#### Optionen
+
+| Option | Wirkung |
+|--------|---------|
+| `--order=interleaved` | Mischt die Domänen über das ganze Jahr (Standard) |
+| `--order=sequential` | Plant die Domänen nacheinander |
+| `--domain="…"` | Nur die Kontrollen dieser Domäne (genauer Titel); kann wiederholt werden |
+| `--scope="…"` | Nur die Kontrollen dieses Geltungsbereichs; kann wiederholt werden |
+| `--extra-days=N` | Erhöht die maximale Verschiebung jeder Kontrolle um N Tage (0 bis 365, Standard: 0) |
+| `--force` | Speichert die neuen Termine |
+
+Mit `--domain` oder `--scope` werden nur die ausgewählten Kontrollen verteilt, über die gesamten 12 Monate.
+
+#### Die Reihenfolge wählen {#schedule-order}
+
+Die Termine werden in beiden Fällen gleichmäßig verteilt. `--order` bestimmt nur, **welche Kontrolle welchen Termin
+erhält**.
+
+In beiden Reihenfolgen folgen die Kontrollen einer Domäne den Klauseln der Sicherheitsmaßnahmen (`A.5.2` vor `A.5.10`).
+Eine Kontrolle, die mit mehreren Sicherheitsmaßnahmen verknüpft ist, wird nach der ersten Domäne und Klausel eingeordnet.
+
+Beispiel mit einer Domäne A mit vier Kontrollen und einer Domäne B mit zwei, vom ersten bis zum letzten Termin:
+
+| Reihenfolge | 1 | 2 | 3 | 4 | 5 | 6 |
+|-------------|---|---|---|---|---|---|
+| `interleaved` | A.1 | B.1 | A.2 | A.3 | B.2 | A.4 |
+| `sequential` | A.1 | A.2 | A.3 | A.4 | B.1 | B.2 |
+
+* **`interleaved`** (verschränkt): Jede Domäne wird im Verhältnis zur Anzahl ihrer Kontrollen über das ganze Jahr
+  verteilt. Geeignet, um alle Domänen regelmäßig abzudecken und die Arbeit der Teams über das Jahr zu verteilen.
+* **`sequential`** (nacheinander): Eine Domäne wird abgeschlossen, bevor die nächste beginnt, in der Reihenfolge der
+  Titel: `27001:2022`, dann `27001:2022-5`, dann `27001:2022-6`. Kontrollen ohne Sicherheitsmaßnahme kommen zuletzt.
+  Geeignet, um ein Thema nach dem anderen zu bearbeiten, oder wenn eine Domäne vor einer anderen kommen muss.
+
+Die Reihenfolge ist eine Präferenz: Jede Kontrolle muss auch nahe an ihrem aktuellen Termin bleiben (siehe unten). Eine
+Kontrolle kann daher vor oder nach ihrem Platz in der Reihenfolge liegen. `--extra-days` gibt mehr Spielraum, um sie
+einzuhalten.
+
+#### Regeln
+
+* Jede Kontrolle wird höchstens um die Hälfte ihrer Periodizität um ihren aktuellen Termin verschoben: ±6 Monate für eine
+  jährliche, ±3 Monate für eine halbjährliche Kontrolle. Bei einer ungeraden Anzahl von Monaten wird die Hälfte
+  abgerundet und um 15 Tage erhöht: ±15 Tage für eine monatliche Kontrolle.
+* `--extra-days=N` erhöht diese Grenze um N Tage, davor und danach, unabhängig von der Periodizität. Mit
+  `--extra-days=60` wird eine jährliche Kontrolle um höchstens 6 Monate und 60 Tage verschoben, eine monatliche um
+  höchstens 75 Tage: Mit `--domain` oder `--scope` lässt sich die Wirkung begrenzen. Die Termine bleiben innerhalb der
+  12 Monate.
 * Ein Termin an einem Wochenende wird auf den folgenden Montag verschoben, oder auf den vorhergehenden Freitag, wenn
   der Montag außerhalb des erlaubten Zeitraums liegt.
-* Überfällige, wöchentliche und einmalige Kontrollen, nach den 12 Monaten geplante Kontrollen und Kontrollen, für die
-  kein Termin gefunden wurde, werden nicht verschoben: Sie werden gesondert aufgelistet.
-* `--domain=` (Titel der Domäne) und `--scope=` (Geltungsbereich) schränken die betroffenen Kontrollen ein. Beide
-  Optionen können wiederholt werden. Nur die ausgewählten Kontrollen werden verteilt.
+* Überfällige, wöchentliche und einmalige Kontrollen, Kontrollen ohne Periodizität oder mit einer Periodizität von mehr
+  als 12 Monaten, nach den 12 Monaten geplante Kontrollen und Kontrollen, für die kein Termin gefunden wurde, werden
+  nicht verschoben: Sie werden gesondert aufgelistet.
 
-Standardmäßig zeigt der Befehl nur die aktuellen und die neuen Termine an. Mit `--force` werden die neuen Termine in
-einer einzigen Transaktion gespeichert, und jede geänderte Kontrolle wird in den [Logs](config.de.md#logs) unter dem
-Benutzer mit der Kennung 1 eingetragen.
+#### Beispiele
+
+Den Plan mit den Domänen nacheinander anzeigen:
+
+    php artisan deming:schedule-controls --order=sequential
+
+Diesen Plan speichern:
+
+    php artisan deming:schedule-controls --order=sequential --force
+
+Die Reihenfolge besser einhalten, mit 60 Tagen mehr Verschiebung:
+
+    php artisan deming:schedule-controls --order=sequential --extra-days=60
+
+Nur die Kontrollen von zwei Domänen verteilen:
+
+    php artisan deming:schedule-controls --domain="27001:2022" --domain="27001:2022-5"
 
 ## Eine Kontrolle durchführen {#make}
 
