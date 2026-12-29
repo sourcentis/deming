@@ -160,6 +160,27 @@ class User extends Authenticatable implements OAuthenticatable
         return $this->role === self::ROLE_DISABLED;
     }
 
+    /**
+     * Query constraint for Auth credentials: ignore disabled accounts.
+     */
+    public static function notDisabled(): \Closure
+    {
+        return fn ($query) => $query->where('role', '<>', self::ROLE_DISABLED);
+    }
+
+    /**
+     * Compare two logins or emails, ignoring case only.
+     *
+     * MySQL/MariaDB (utf8mb4_unicode_ci) and LDAP directories also ignore accents:
+     * an account found by an external identity must be checked again here,
+     * otherwise "víctim" could open the session of "victim".
+     */
+    public static function sameIdentifier(?string $a, ?string $b): bool
+    {
+        return $a !== null && $b !== null
+            && mb_strtolower($a, 'UTF-8') === mb_strtolower($b, 'UTF-8');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +21,13 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+        $credentials = [
+            'email' => $request->email,
+            'password' => $request->password,
+            'active' => User::notDisabled(),
+        ];
+
+        if (Auth::attempt($credentials)) {
             $user = Auth::user();
             $tokenResult = $user->createToken('Personal Access Token');
 

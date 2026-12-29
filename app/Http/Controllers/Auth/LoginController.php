@@ -102,6 +102,12 @@ class LoginController extends Controller
             /** @var LdapEntry $ldapUser */
             $ldapUser = $results->first();
 
+            // L'annuaire peut ignorer les accents : on exige une valeur identique
+            if (! $this->ldapEntryMatches($ldapUser, $appUsername, $attrs)) {
+                Log::warning('LDAP login refused: look-alike identifier.', ['identifier' => $appUsername]);
+                return null;
+            }
+
             $connection = Container::getConnection();
             $dn = $ldapUser->getDn();
 
@@ -120,6 +126,22 @@ class LoginController extends Controller
             Log::error('LDAP error: '.$e->getMessage());
             return null;
         }
+    }
+
+    /**
+     * Vérifie que l'identifiant saisi est bien celui de l'entrée LDAP (à la casse près).
+     */
+    protected function ldapEntryMatches(LdapEntry $entry, string $identifier, array $attrs): bool
+    {
+        foreach ($attrs as $attr) {
+            foreach ((array) $entry->getAttribute($attr) as $value) {
+                if (is_string($value) && User::sameIdentifier($value, $identifier)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -142,6 +164,15 @@ class LoginController extends Controller
             if ($ldapUser) {
                 // Mapping local UNIQUEMENT par 'login'
                 $local = User::where('login', $identifier)->first();
+
+                // La base peut ignorer les accents : refuser les logins sosies
+                if ($local && ! User::sameIdentifier($local->login, $identifier)) {
+                    Log::warning('LDAP login refused: look-alike local login.', [
+                        'identifier' => $identifier,
+                        'login' => $local->login,
+                    ]);
+                    return false;
+                }
 
                 if (!$local && $autoProvision) {
                     $local = User::create([

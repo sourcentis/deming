@@ -17,7 +17,8 @@ use App\Http\Controllers\RiskController;
 use App\Http\Controllers\RiskScoringConfigController;
 use App\Services\Ai\AiSubjects;
 
-Auth::routes(['register' => false]);
+// Password reset is closed: its pages no longer work and nothing links to them
+Auth::routes(['register' => false, 'reset' => false]);
 
 /* Socialite (must be reachable while the user is NOT yet authenticated) */
 Route::namespace('App\\Http\\Controllers')->group(function () {

@@ -26,7 +26,14 @@ else
   echo "[✔] package.json updated with sed"
 fi
 
-### --- 3. Build frontend ---
+### --- 3. Mettre à jour les dépendances PHP ---
+composer update
+echo "[✔] Composer dependencies updated"
+
+php artisan test
+echo "[✔] Tests passed"
+
+### --- 4. Build frontend ---
 export APP_VERSION=$VERSION
 npm install
 npm run build
@@ -36,7 +43,7 @@ git commit -a -m "npm build"
 
 echo "[✔] Frontend built with APP_VERSION=$VERSION"
 
-### --- 4. Construire l'image Docker ---
+### --- 5. Construire l'image Docker ---
 DOCKER_IMAGE="deming"
 DOCKER_TAG="$VERSION"
 DOCKER_LATEST_TAG="latest"
