@@ -22,7 +22,7 @@
 
                     <h2>{{ trans('about.open_source_title') }}</h2>
 
-                    <p>{{!! trans('about.open_source_desc') !!}}</p>
+                    <p>{!! trans('about.open_source_desc') !!}</p>
                 </div>
             </div>
         </div>
