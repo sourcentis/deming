@@ -169,20 +169,78 @@ La commande
 
 répartit uniformément les dates planifiées des contrôles à réaliser sur les 12 mois à venir, à partir du jour même.
 
-* Chaque contrôle se déplace au plus de la moitié de sa périodicité autour de sa date actuelle (pour un nombre
-  de mois impair, la moitié est arrondie à l'inférieur et augmentée de 15 jours : ±15 jours pour un contrôle mensuel).
-* Les contrôles sont triés par domaine, puis par clause de la mesure de sécurité. Par défaut, les domaines sont
-  entrelacés en proportion de leur taille ; avec `--order=sequential`, ils se suivent.
+Par défaut, elle affiche seulement les dates actuelles et les nouvelles dates : rien n'est enregistré. Avec `--force`,
+les nouvelles dates sont enregistrées en une seule transaction, et chaque contrôle modifié est inscrit dans les
+[logs](config.fr.md#logs) au nom de l'utilisateur d'identifiant 1.
+
+#### Options
+
+| Option | Effet |
+|--------|-------|
+| `--order=interleaved` | Mélange les domaines tout au long de l'année (par défaut) |
+| `--order=sequential` | Planifie les domaines l'un après l'autre |
+| `--domain="…"` | Seulement les contrôles liés à ce domaine (titre exact) ; peut être répétée |
+| `--scope="…"` | Seulement les contrôles de ce périmètre ; peut être répétée |
+| `--extra-days=N` | Ajoute N jours (0 à 365) au décalage maximal de chaque contrôle (par défaut : 0) |
+| `--force` | Enregistre les nouvelles dates |
+
+Avec `--domain` ou `--scope`, seuls les contrôles retenus sont répartis, sur l'ensemble des 12 mois.
+
+#### Choisir l'ordre {#schedule-order}
+
+Les dates sont réparties uniformément dans les deux cas. `--order` décide seulement **quel contrôle prend quelle date**.
+
+Dans les deux ordres, les contrôles d'un domaine suivent les clauses des mesures de sécurité (`A.5.2` avant `A.5.10`).
+Un contrôle lié à plusieurs mesures de sécurité est classé selon le premier domaine et la première clause.
+
+Exemple avec un domaine A de quatre contrôles et un domaine B de deux, de la première date à la dernière :
+
+| Ordre | 1 | 2 | 3 | 4 | 5 | 6 |
+|-------|---|---|---|---|---|---|
+| `interleaved` | A.1 | B.1 | A.2 | A.3 | B.2 | A.4 |
+| `sequential` | A.1 | A.2 | A.3 | A.4 | B.1 | B.2 |
+
+* **`interleaved`** (entrelacé) : chaque domaine est étalé sur toute l'année, en proportion de son nombre de contrôles.
+  À choisir pour couvrir régulièrement tous les domaines et répartir le travail entre les équipes tout au long de
+  l'année.
+* **`sequential`** (séquentiel) : un domaine est terminé avant que le suivant commence, dans l'ordre des titres :
+  `27001:2022`, puis `27001:2022-5`, puis `27001:2022-6`. Les contrôles sans mesure de sécurité viennent en dernier.
+  À choisir pour traiter un sujet à la fois, ou quand un domaine doit passer avant un autre.
+
+L'ordre est une préférence : chaque contrôle doit aussi rester proche de sa date actuelle (voir ci-dessous). Un contrôle
+peut donc passer avant ou après sa place dans l'ordre. `--extra-days` donne plus de marge pour le respecter.
+
+#### Règles
+
+* Chaque contrôle se déplace au plus de la moitié de sa périodicité autour de sa date actuelle : ±6 mois pour un contrôle
+  annuel, ±3 mois pour un contrôle semestriel. Pour un nombre de mois impair, la moitié est arrondie à l'inférieur et
+  augmentée de 15 jours : ±15 jours pour un contrôle mensuel.
+* `--extra-days=N` ajoute N jours à cette limite, avant et après, quelle que soit la périodicité. Avec `--extra-days=60`,
+  un contrôle annuel se déplace au plus de 6 mois et 60 jours, et un contrôle mensuel au plus de 75 jours : combinez
+  l'option avec `--domain` ou `--scope` pour en limiter l'effet. Les dates restent dans les 12 mois.
 * Une date qui tombe un week-end passe au lundi suivant, ou au vendredi précédent si le lundi sort de
   l'intervalle autorisé.
-* Les contrôles en retard, hebdomadaires ou ponctuels, ceux planifiés au-delà des 12 mois et ceux pour lesquels
-  aucune date n'a été trouvée ne sont pas déplacés : ils sont listés à part.
-* `--domain=` (titre du domaine) et `--scope=` (périmètre) limitent les contrôles concernés. Les deux options
-  peuvent être répétées. Seuls les contrôles retenus sont répartis.
+* Les contrôles en retard, hebdomadaires ou ponctuels, ceux sans périodicité ou dont la périodicité dépasse 12 mois, ceux
+  planifiés au-delà des 12 mois et ceux pour lesquels aucune date n'a été trouvée ne sont pas déplacés : ils sont listés
+  à part.
 
-Par défaut, la commande affiche seulement les dates actuelles et les nouvelles dates. Avec `--force`, les nouvelles
-dates sont enregistrées en une seule transaction, et chaque contrôle modifié est inscrit dans les
-[logs](config.fr.md#logs) au nom de l'utilisateur d'identifiant 1.
+#### Exemples
+
+Afficher le plan avec les domaines l'un après l'autre :
+
+    php artisan deming:schedule-controls --order=sequential
+
+Enregistrer ce plan :
+
+    php artisan deming:schedule-controls --order=sequential --force
+
+Mieux respecter l'ordre, en autorisant 60 jours de décalage de plus :
+
+    php artisan deming:schedule-controls --order=sequential --extra-days=60
+
+Répartir seulement les contrôles de deux domaines :
+
+    php artisan deming:schedule-controls --domain="27001:2022" --domain="27001:2022-5"
 
 ## Réaliser un contrôle {#make}
 
