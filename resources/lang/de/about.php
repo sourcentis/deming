@@ -7,5 +7,5 @@ return [
     'feature_planning' => 'Planung und Verwaltung von Sicherheitskontrollen.',
     'feature_reports' => 'Erstellung detaillierter Berichte für fundierte Entscheidungen.',
     'open_source_title' => 'Open Source',
-    'open_source_desc' => 'Unter der <a href="https://www.gnu.org/licenses/licenses.html">GPL-Lizenz</a> vertrieben, passt sich Deming den Bedürfnissen von Unternehmen an, die eine kontinuierliche Verbesserung ihrer Informationssicherheit anstreben. Weitere Informationen zur Nutzung und den Funktionen finden Sie in der Benutzerdokumentation und auf dem GitHub-Projekt.',
+    'open_source_desc' => 'Unter der <a href="https://www.gnu.org/licenses/licenses.html">GPL-Lizenz</a> vertrieben, passt sich Deming den Bedürfnissen von Unternehmen an, die eine kontinuierliche Verbesserung ihrer Informationssicherheits anstreben. Weitere Informationen zur Nutzung und den Funktionen finden Sie in der <a href="https://sourcentis.github.io/deming/">Benutzerdokumentation</a> und auf dem <a href="https://github.com/sourcentis">GitHub-Projekt</a>.',
 ];

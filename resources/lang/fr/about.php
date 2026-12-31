@@ -7,5 +7,5 @@ return [
     'feature_planning' => 'Planification et gestion des contrôles de sécurité.',
     'feature_reports' => 'Génération de rapports détaillés pour une prise de décision éclairée.',
     'open_source_title' => 'Open Source',
-    'open_source_desc' => 'Distribué sous licence <a href="https://www.gnu.org/licenses/licenses.html">GPL</a>, Deming s\'adapte aux besoins des entreprises en quête d\'amélioration continue de leur sécurité de l\'information. Pour en savoir plus sur l’utilisation et les fonctionnalités, consultez la documentation utilisateur et le GitHub du projet.',
+    'open_source_desc' => 'Distribué sous licence <a href="https://www.gnu.org/licenses/licenses.html">GPL</a>, Deming s\'adapte aux besoins des entreprises en quête d\'amélioration continue de leur sécurité de l\'information. Pour en savoir plus sur l’utilisation et les fonctionnalités, consultez la <a href="https://sourcentis.github.io/deming/">documentation utilisateur</a> et le <a href="https://github.com/sourcentis">GitHub</a> du projet.',
 ];
