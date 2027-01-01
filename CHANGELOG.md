@@ -129,3 +129,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   PT Akar Mitra Integritas.
 - Actions: auditors can no longer close, reject or reopen an action plan, in line
   with their read-only access.
+- Risks: the risk list, the risk page and the matrix follow the "Probability +
+  Impact" and "max(Probability, Impact)" formulas. They used probability ×
+  impact, so many risks looked more serious than they are. With the second
+  formula, filtering the list by level no longer fails on SQLite (#803).

@@ -302,25 +302,4 @@ class Risk extends Model
             ->pluck('category')
             ->all();
     }
-
-    /**
-     * Calcule le score brut selon la configuration de scoring active.
-     *
-     * @param  RiskScoringConfig  $config
-     * @return int
-     */
-    public function computedScore(RiskScoringConfig $config): int
-    {
-        if ($config->usesMonarc()) {
-            return $this->impact * ($this->probability ?? 0) * ($this->vulnerability ?? 0);
-        }
-
-        if ($config->usesLikelihood()) {
-            $likelihood = ($this->exposure ?? 0) + ($this->vulnerability ?? 0);
-            return $likelihood * $this->impact;
-        }
-
-        return $this->probability * $this->impact;
-    }
-
 }

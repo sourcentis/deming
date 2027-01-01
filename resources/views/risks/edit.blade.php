@@ -210,7 +210,7 @@
                 </div>
                 <div class="col-lg-11 col-md-10">
                 @php
-                    $score     = $risk->computedScore($scoringConfig);
+                    $score     = $risk->risk_score;
                     $threshold = $scoringConfig->thresholdFor($score);
                 @endphp
                     <span id="score-badge" class="badge"

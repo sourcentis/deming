@@ -130,7 +130,7 @@
 
             {{-- Score délégué au modèle Risk --}}
             @php
-                $score     = $risk->computedScore($scoringConfig);
+                $score     = $risk->risk_score;
                 $threshold = $scoringConfig->thresholdFor($score);
             @endphp
             <td class="dt-center" data-order="{{ (int) $score }}">
