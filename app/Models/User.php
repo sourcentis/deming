@@ -54,7 +54,7 @@ class User extends Authenticatable implements OAuthenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'password1', 'password2', 'remember_token',
+        'password', 'password1', 'password2', 'remember_token',
     ];
 
     /**

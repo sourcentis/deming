@@ -80,3 +80,19 @@ test('show returns 404 for nonexistent user', function () {
 
     $response->assertStatus(404);
 });
+
+test('responses never contain the password hash', function () {
+    $user = User::factory()->create();
+
+    $this->getJson('/api/users')->assertStatus(200)->assertJsonMissingPath('0.password');
+    $this->getJson("/api/users/{$user->id}")->assertStatus(200)->assertJsonMissingPath('password');
+    $this->postJson('/api/users', [
+        'login' => 'hidden',
+        'name' => 'Hidden',
+        'title' => 'Tester',
+        'email' => 'hidden@example.com',
+        'password' => bcrypt('password'),
+        'role' => 2,
+        'language' => 'en',
+    ])->assertStatus(201)->assertJsonMissingPath('password');
+});
