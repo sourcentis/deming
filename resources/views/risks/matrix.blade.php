@@ -136,7 +136,7 @@
                         @php
                             $cell      = $matrix[$yLevel['value']][$impact['value']] ?? [];
                             $count     = count($cell);
-                            $score     = $yLevel['value'] * $impact['value'];
+                            $score     = $cellScores[$yLevel['value']][$impact['value']];
                             $threshold = $scoringConfig->thresholdFor($score);
                             $thresholdIndex = $scoringConfig->thresholdIndexFor($score);
                             $bgColor   = $threshold['color'];

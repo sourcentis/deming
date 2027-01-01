@@ -209,6 +209,34 @@ class RiskScoringService
     }
 
     /**
+     * Score de chaque case de la matrice selon la formule active : [y][x] => score.
+     *
+     * Les axes portent déjà les valeurs combinées (vraisemblance, Menace × Vulnérabilité),
+     * un produit suffit donc pour likelihood_x_impact et monarc.
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function matrixScores(): array
+    {
+        $scores = [];
+
+        foreach ($this->matrixYAxis() as $yLevel) {
+            foreach ($this->matrixXAxis() as $xLevel) {
+                $y = (int) $yLevel['value'];
+                $x = (int) $xLevel['value'];
+
+                $scores[$y][$x] = match ($this->config()->formula) {
+                    'additive' => $y + $x,
+                    'max_pi'   => max($y, $x),
+                    default    => $y * $x,
+                };
+            }
+        }
+
+        return $scores;
+    }
+
+    /**
      * Retourne toutes les valeurs entières de min à max du produit Menace × Vulnérabilité.
      * Avec les échelles par défaut MONARC (menace 0-4, vuln 0-5) :
      * [0,1,2,...,20] — 21 colonnes.

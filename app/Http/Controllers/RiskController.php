@@ -243,6 +243,7 @@ class RiskController extends Controller
         $matrix = $this->scoringService->buildMatrix($risks);
         $xAxis  = $this->scoringService->matrixXAxis();
         $yAxis  = $this->scoringService->matrixYAxis();
+        $cellScores = $this->scoringService->matrixScores();
 
         $scoringConfig = $this->scoringService->config();
         $thresholds    = $scoringConfig->risk_thresholds;
@@ -273,7 +274,7 @@ class RiskController extends Controller
             compact('matrix',
                 'stats',
                 'scoringConfig',
-                'xAxis', 'yAxis',
+                'xAxis', 'yAxis', 'cellScores',
                 'owners', 'filters'));
      }
 
@@ -287,7 +288,7 @@ class RiskController extends Controller
             'monarc'              => 'impact * probability * vulnerability',
             'likelihood_x_impact' => '(exposure + vulnerability) * impact',
             'additive'            => 'probability + impact',
-            'max_pi'              => 'GREATEST(probability, impact)',
+            'max_pi'              => 'CASE WHEN probability > impact THEN probability ELSE impact END',
             default               => 'probability * impact',
         };
     }
