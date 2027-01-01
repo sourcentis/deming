@@ -108,9 +108,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   validation form.
 - Security: the hash of a user's password is no longer written to the audit log,
   where accounts with the User role could read it, nor returned by the users
-  API. A migration removes the hashes and "remember me" tokens already logged.
-  Change the passwords managed by Deming after updating, starting with the
-  administrators. Reported by Abdurrahman Bilal
+  API. A migration removes the hashes already logged. After updating, change the
+  passwords managed by Deming, starting with the administrators, then sign out
+  all users (delete the files in `storage/framework/sessions/` with the default
+  file driver): changing a password does not close the sessions already open.
+  Reported by Abdurrahman Bilal
   ([lalss-dev](https://github.com/lalss-dev)), PT Akar Mitra Integritas.
 - Security: the users API hashes the passwords it receives, which were stored as
   sent; a password that is already hashed is kept. The random password of the
