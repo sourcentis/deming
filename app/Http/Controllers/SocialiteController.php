@@ -7,6 +7,7 @@ use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Log;
@@ -151,7 +152,7 @@ class SocialiteController extends Controller
         $user->language = $this->get_user_langage($socialite_user);
 
         // TODO allow null password
-        $user->password = bin2hex(random_bytes(32));
+        $user->password = Hash::make(bin2hex(random_bytes(32)));
 
         Log::info("Create new user '{$user->login}' with role '{$user->role}' from {$provider} provider");
         try {

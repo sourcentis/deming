@@ -230,6 +230,17 @@ test('SSO accepts the same email in another case', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+test('SSO creates accounts with a hashed password', function () {
+    ssoLogin('new.user@acme.example');
+    config(['services.socialite_controller.oidc' => ['allow_create_user' => true, 'default_role' => 'auditee']]);
+
+    $this->get('/auth/callback/oidc')->assertRedirect('/');
+
+    $user = User::where('email', 'new.user@acme.example')->sole();
+    $this->assertAuthenticatedAs($user);
+    expect(Hash::isHashed($user->password))->toBeTrue();
+});
+
 // --- LDAP
 
 test('LDAP refuses a login that looks like a local one', function (bool $autoProvision) {
