@@ -49,6 +49,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   are listed without being moved. The command only shows the new dates unless
   `--force` is given; the changes are then saved in a single transaction and
   logged under user 1.
+- Logs: adding and deleting the evidence of a control is recorded, with the user,
+  the file name and its hash, including when the control itself is deleted.
 
 ### Changed
 

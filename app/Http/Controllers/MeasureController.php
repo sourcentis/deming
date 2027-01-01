@@ -659,7 +659,8 @@ class MeasureController extends Controller
             \Log::debug(storage_path('docs/' . $document->id));
             unlink(storage_path('docs/' . $document->id));
         }
-        $measure->documents()->delete();
+        // One by one, so that each deletion is logged
+        $measure->documents->each->delete();
 
         Measure::where('next_id', $measure->id)
             ->update(['next_id' => $measure->next_id]);
@@ -1117,7 +1118,8 @@ class MeasureController extends Controller
             \Log::debug(storage_path('docs/' . $document->id));
             unlink(storage_path('docs/' . $document->id));
         }
-        $measure->documents()->delete();
+        // One by one, so that each deletion is logged
+        $measure->documents->each->delete();
 
         $measure->delete();
 

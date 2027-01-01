@@ -247,7 +247,7 @@ Lorsque vous cliquez sur :
 ## Logs {#logs}
 
 Cet écran, accessible depuis le menu « Configuration », liste, du plus récent au plus ancien, toutes les
-modifications apportées aux mesures de sécurité, aux contrôles, aux plans d'action, aux risques, aux utilisateurs et à
+modifications apportées aux mesures de sécurité, aux contrôles et à leurs preuves, aux plans d'action, aux risques, aux utilisateurs et à
 la configuration, ainsi que les connexions et déconnexions : action (création, modification, suppression, connexion,
 déconnexion), type et identifiant de l'objet, utilisateur, adresse IP et date.
 

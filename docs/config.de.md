@@ -249,7 +249,7 @@ Wenn Sie klicken auf:
 ## Logs {#logs}
 
 Diese Ansicht, die über das Menü „Konfiguration“ erreichbar ist, listet – vom neuesten zum ältesten – alle Änderungen
-an den Sicherheitsmaßnahmen, den Kontrollen, den Aktionsplänen, den Risiken, den Benutzern und der Konfiguration sowie
+an den Sicherheitsmaßnahmen, den Kontrollen und ihren Nachweisen, den Aktionsplänen, den Risiken, den Benutzern und der Konfiguration sowie
 die An- und Abmeldungen auf: Aktion (Erstellung, Änderung, Löschung, Anmeldung, Abmeldung), Typ und Kennung des
 Objekts, Benutzer, IP-Adresse und Datum.
 
