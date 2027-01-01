@@ -4,6 +4,7 @@ uses()->group('api');
 
 use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Passport;
@@ -158,3 +159,15 @@ test('migration hashes the cleartext passwords only', function () {
         ->and(DB::table('users')->where('id', $hashed->id)->value('password'))->toBe($before)
         ->and(AuditLog::count())->toBe(0);
 });
+
+test('bcrypt hashes written by other languages are kept', function (string $prefix) {
+    $hash = $prefix . substr(bcrypt('secret'), 4);
+    $user = User::factory()->create();
+
+    $this->putJson("/api/users/{$user->id}", ['password' => $hash])->assertStatus(200);
+    expect($user->refresh()->password)->toBe($hash);
+
+    (require database_path('migrations/2027_01_01_000002_hash_cleartext_user_passwords.php'))->up();
+    expect($user->refresh()->password)->toBe($hash)
+        ->and(Auth::guard('web')->validate(['login' => $user->login, 'password' => 'secret']))->toBeTrue();
+})->with(['$2a$', '$2b$']);

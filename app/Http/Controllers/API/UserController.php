@@ -64,10 +64,20 @@ class UserController extends Controller
     {
         $attributes = $request->all();
 
-        if (is_string($attributes['password'] ?? null) && ! Hash::isHashed($attributes['password'])) {
+        if (is_string($attributes['password'] ?? null) && ! $this->isHashed($attributes['password'])) {
             $attributes['password'] = Hash::make($attributes['password']);
         }
 
         return $attributes;
+    }
+
+    /**
+     * PHP verifies the $2a$ and $2b$ variants of bcrypt, written by other
+     * languages, but Hash::isHashed() does not recognise them.
+     */
+    private function isHashed(string $password): bool
+    {
+        return Hash::isHashed($password)
+            || preg_match('#^\$2[abxy]\$\d{2}\$[./A-Za-z0-9]{53}$#D', $password) === 1;
     }
 }

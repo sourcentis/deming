@@ -20,7 +20,7 @@ return new class extends Migration
             ->where('password', '<>', '')
             ->chunkById(500, function ($users) {
                 foreach ($users as $user) {
-                    if (! Hash::isHashed($user->password)) {
+                    if (! $this->isHashed($user->password)) {
                         DB::table('users')
                             ->where('id', $user->id)
                             ->update(['password' => Hash::make($user->password)]);
@@ -34,5 +34,15 @@ return new class extends Migration
      */
     public function down(): void
     {
+    }
+
+    /**
+     * PHP verifies the $2a$ and $2b$ variants of bcrypt, written by other
+     * languages, but Hash::isHashed() does not recognise them.
+     */
+    private function isHashed(string $password): bool
+    {
+        return Hash::isHashed($password)
+            || preg_match('#^\$2[abxy]\$\d{2}\$[./A-Za-z0-9]{53}$#D', $password) === 1;
     }
 };
