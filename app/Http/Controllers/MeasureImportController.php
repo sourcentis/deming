@@ -317,7 +317,7 @@ class MeasureImportController extends Controller
 
                 foreach ($documents as $document) {
                     unlink(storage_path('docs/' . $document->id));
-                    DB::table('documents')->where('id', $document->id)->delete();
+                    Document::find($document->id)?->delete();
                     $deleteDocumentCount++;
                 }
 

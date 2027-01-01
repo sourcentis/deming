@@ -245,8 +245,8 @@ When you click on:
 ## Logs {#logs}
 
 This screen, available from the "Configuration" menu, lists, from the most recent, all the changes made to
-the security measures, the controls, the action plans, the risks, the users and the configuration, as well as the
-logins and logouts: action (creation, modification, deletion, login, logout), type and identifier of the object, user,
+the security measures, the controls and their evidence, the action plans, the risks, the users and the
+configuration, as well as the logins and logouts: action (creation, modification, deletion, login, logout), type and identifier of the object, user,
 IP address and date.
 
 [![Screenshot](images/logs.png)](images/logs.png)

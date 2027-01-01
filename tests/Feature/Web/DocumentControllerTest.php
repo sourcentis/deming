@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\Document;
 use App\Models\Measure;
 use App\Models\User;
@@ -304,3 +305,47 @@ test('evidence cannot be added to an unknown control', function () {
     $this->actingAs($this->admin)->post('/doc/store', ['control' => 99999, 'file' => $file])->assertStatus(404);
     expect(Document::count())->toBe(0);
 });
+
+test('adding and deleting evidence is logged', function () {
+    $file = UploadedFile::fake()->createWithContent('évidence "1".txt', 'content');
+    $id = $this->actingAs($this->admin)
+        ->post('/doc/store', ['control' => $this->measure->id, 'file' => $file])
+        ->assertStatus(200)
+        ->json('id');
+    $this->delete("/doc/delete/{$id}")->assertStatus(200);
+
+    $logs = AuditLog::where('subject_type', Document::class)->where('subject_id', $id)->orderBy('id')->get();
+    expect($logs->pluck('description')->all())->toBe(['created', 'deleted'])
+        ->and($logs->pluck('user_id')->unique()->all())->toBe([$this->admin->id]);
+
+    foreach ($logs as $log) {
+        $record = json_decode(json_decode($log->getRawOriginal('properties')), true);
+        expect($record)->toMatchArray([
+            'measure_id' => $this->measure->id,
+            'filename' => 'évidence "1".txt',
+            'hash' => hash('sha256', 'content'),
+        ]);
+        $this->get("/logs/show/{$log->id}")->assertStatus(200);
+    }
+    $this->get('/logs')->assertStatus(200);
+});
+
+test('deleting a control logs the deletion of its evidence', function (string $method, string $url) {
+    $measure = Measure::factory()->create(['status' => 0]);
+    $ids = [
+        storeDocument($measure, 'one.txt', 'one')->id,
+        storeDocument($measure, 'two.txt', 'two')->id,
+    ];
+
+    $this->actingAs($this->admin)
+        ->{$method}(str_replace('ID', (string) $measure->id, $url), $method === 'post' ? ['id' => $measure->id] : [])
+        ->assertRedirect();
+
+    expect(Measure::whereKey($measure->id)->exists())->toBeFalse()
+        ->and(Document::whereKey($ids)->exists())->toBeFalse()
+        ->and(AuditLog::where('subject_type', Document::class)->where('description', 'deleted')
+            ->orderBy('subject_id')->pluck('subject_id')->all())->toBe($ids);
+})->with([
+    'delete' => ['get', '/bob/delete/ID'],
+    'unplan' => ['post', '/bob/unplan'],
+]);
