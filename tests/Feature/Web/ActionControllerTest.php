@@ -234,3 +234,38 @@ test('the action detail hides the clauses and risks labels when the action has n
         ->assertDontSee('<strong>' . trans('cruds.action.fields.clauses') . '</strong>', false)
         ->assertDontSee('<strong>' . trans('cruds.action.fields.risks') . '</strong>', false);
 });
+
+test('only administrators and users can close or reopen an action', function (string $role, bool $allowed) {
+    $user = User::factory()->{$role}()->create();
+    $this->actingAs($user);
+
+    foreach ([0 => 1, 1 => 0] as $from => $to) {
+        $action = Action::factory()->create(['status' => $from]);
+        // So that only the role decides, not the assignment
+        $action->owners()->attach($user->id);
+
+        $this->get("/action/close/{$action->id}")->assertStatus($allowed ? 200 : 403);
+        $this->post('/action/close', [
+            'id' => $action->id,
+            'status' => $to,
+            'close_date' => '2026-01-01',
+            'justification' => 'Checked',
+        ])->assertStatus($allowed ? 302 : 403);
+
+        expect((int) $action->fresh()->status)->toBe($allowed ? $to : $from);
+    }
+})->with([
+    'admin' => ['admin', true],
+    'user' => ['user', true],
+    'auditor' => ['auditor', false],
+    'auditee' => ['auditee', false],
+    'API account' => ['apiUser', false],
+]);
+
+test('the close button is hidden from auditors', function () {
+    $action = Action::factory()->create(['status' => 0]);
+    $url = "/action/close/{$action->id}";
+
+    $this->actingAs($this->user)->get("/action/show/{$action->id}")->assertStatus(200)->assertSee($url);
+    $this->actingAs($this->auditor)->get("/action/show/{$action->id}")->assertStatus(200)->assertDontSee($url);
+});

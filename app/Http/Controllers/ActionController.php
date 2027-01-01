@@ -475,9 +475,7 @@ class ActionController extends Controller
     public function close(int $id)
     {
         abort_if(
-            ! ((Auth::user()->role === 1) ||
-            (Auth::user()->role === 2) ||
-            (Auth::user()->role === 3)),
+            ! (Auth::user()->isAdmin() || Auth::user()->isUser()),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );
@@ -503,9 +501,7 @@ class ActionController extends Controller
     public function doClose(Request $request)
     {
         abort_if(
-            ! ((Auth::user()->role === 1) ||
-            (Auth::user()->role === 2) ||
-            (Auth::user()->role === 3)),
+            ! (Auth::user()->isAdmin() || Auth::user()->isUser()),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );

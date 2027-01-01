@@ -212,10 +212,12 @@ form, table {
                     <span class="bi bi-floppy"></span> {{ trans('common.save') }}
 				</button>
 	            &nbsp;
+                @if (Auth::user()->isAdmin() || Auth::user()->isUser())
                     <a class="btn btn-info" href="/action/close/{{ $action->id }}">
                         <span class="bi bi-check-lg"></span> {{ trans("common.close") }}
                     </a>
 	            &nbsp;
+                @endif
                 @endif
                 <a class="btn btn-primary" href="/action/edit/{{ $action->id }}">
     		            <span class="bi bi-pencil"></span> {{ trans('common.edit') }}
