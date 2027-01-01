@@ -121,3 +121,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   accounts created by SSO is hashed too. A migration hashes the passwords still
   stored in clear text: the accounts created through the API with such a
   password can then sign in with it.
+- Security: adding and deleting the evidence of a control follow the rules of the
+  page where it is made or validated. Auditors could add evidence to any control,
+  assigned auditees to a completed one, and users could add and delete the
+  evidence of a completed control. Only administrators can change it now.
+  Reported by Abdurrahman Bilal ([lalss-dev](https://github.com/lalss-dev)),
+  PT Akar Mitra Integritas.
