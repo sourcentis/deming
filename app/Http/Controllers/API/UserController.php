@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -23,7 +24,7 @@ class UserController extends Controller
     {
         abort_if(!Auth::user()->isAPI(), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $user = User::create($request->all());
+        $user = User::create($this->attributes($request));
 
         return response()->json($user, 201);
     }
@@ -39,7 +40,7 @@ class UserController extends Controller
     {
         abort_if(!Auth::user()->isAPI(), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $user->update($request->all());
+        $user->update($this->attributes($request));
 
         return response()->json();
     }
@@ -51,5 +52,22 @@ class UserController extends Controller
         $user->delete();
 
         return response()->json();
+    }
+
+    /**
+     * Request attributes, with the password hashed. Clients may also send
+     * a password that is already hashed: it is kept as is.
+     *
+     * @return array<string, mixed>
+     */
+    private function attributes(Request $request): array
+    {
+        $attributes = $request->all();
+
+        if (is_string($attributes['password'] ?? null) && ! Hash::isHashed($attributes['password'])) {
+            $attributes['password'] = Hash::make($attributes['password']);
+        }
+
+        return $attributes;
     }
 }

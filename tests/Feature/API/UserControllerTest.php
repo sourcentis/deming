@@ -3,6 +3,7 @@
 uses()->group('api');
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
@@ -95,4 +96,45 @@ test('responses never contain the password hash', function () {
         'role' => 2,
         'language' => 'en',
     ])->assertStatus(201)->assertJsonMissingPath('password');
+});
+
+test('store and update hash a cleartext password', function () {
+    $this->postJson('/api/users', [
+        'login' => 'clear',
+        'name' => 'Clear',
+        'title' => 'Tester',
+        'email' => 'clear@example.com',
+        'password' => 'first-secret',
+        'role' => User::ROLE_USER,
+    ])->assertStatus(201);
+
+    $user = User::where('login', 'clear')->sole();
+    expect(Hash::isHashed($user->password))->toBeTrue()
+        ->and(Hash::check('first-secret', $user->password))->toBeTrue();
+
+    $this->putJson("/api/users/{$user->id}", ['password' => 'second-secret'])->assertStatus(200);
+
+    $user->refresh();
+    expect(Hash::isHashed($user->password))->toBeTrue()
+        ->and(Hash::check('second-secret', $user->password))->toBeTrue();
+});
+
+test('store and update keep a password that is already hashed', function () {
+    $first = bcrypt('first-secret');
+    $second = bcrypt('second-secret');
+
+    $this->postJson('/api/users', [
+        'login' => 'hashed',
+        'name' => 'Hashed',
+        'title' => 'Tester',
+        'email' => 'hashed@example.com',
+        'password' => $first,
+        'role' => User::ROLE_USER,
+    ])->assertStatus(201);
+
+    $user = User::where('login', 'hashed')->sole();
+    expect($user->password)->toBe($first);
+
+    $this->putJson("/api/users/{$user->id}", ['password' => $second])->assertStatus(200);
+    expect($user->refresh()->password)->toBe($second);
 });
