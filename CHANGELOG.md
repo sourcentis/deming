@@ -106,3 +106,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Accepting a control no longer changes its realisation date: the date entered
   when the control was made is kept, and the field is read-only on the
   validation form.
+- Security: the hash of a user's password is no longer written to the audit log,
+  where accounts with the User role could read it, nor returned by the users
+  API. A migration removes the hashes and "remember me" tokens already logged.
+  Change the passwords managed by Deming after updating, starting with the
+  administrators. Reported by Abdurrahman Bilal
+  ([lalss-dev](https://github.com/lalss-dev)), PT Akar Mitra Integritas.
+- Security: the users API hashes the passwords it receives, which were stored as
+  sent; a password that is already hashed is kept. The random password of the
+  accounts created by SSO is hashed too. A migration hashes the passwords still
+  stored in clear text: the accounts created through the API with such a
+  password can then sign in with it.
