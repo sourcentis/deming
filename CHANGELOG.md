@@ -127,3 +127,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   evidence of a completed control. Only administrators can change it now.
   Reported by Abdurrahman Bilal ([lalss-dev](https://github.com/lalss-dev)),
   PT Akar Mitra Integritas.
+- Actions: auditors can no longer close, reject or reopen an action plan, in line
+  with their read-only access.
