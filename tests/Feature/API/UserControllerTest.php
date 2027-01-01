@@ -2,7 +2,9 @@
 
 uses()->group('api');
 
+use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Passport;
 
@@ -137,4 +139,22 @@ test('store and update keep a password that is already hashed', function () {
 
     $this->putJson("/api/users/{$user->id}", ['password' => $second])->assertStatus(200);
     expect($user->refresh()->password)->toBe($second);
+});
+
+test('migration hashes the cleartext passwords only', function () {
+    $clear = User::factory()->create(['password' => 'clear-secret']);
+    $hashed = User::factory()->create();
+    $before = $hashed->password;
+    AuditLog::truncate();
+
+    $migration = require database_path('migrations/2027_01_01_000002_hash_cleartext_user_passwords.php');
+    $migration->up();
+    $after = $clear->refresh()->password;
+    $migration->up();
+
+    expect(Hash::isHashed($after))->toBeTrue()
+        ->and(Hash::check('clear-secret', $after))->toBeTrue()
+        ->and($clear->refresh()->password)->toBe($after)
+        ->and(DB::table('users')->where('id', $hashed->id)->value('password'))->toBe($before)
+        ->and(AuditLog::count())->toBe(0);
 });
