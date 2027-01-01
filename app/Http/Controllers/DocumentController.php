@@ -12,7 +12,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class DocumentController extends Controller
@@ -186,24 +185,11 @@ class DocumentController extends Controller
         $file = $request->file('file');
 
         // Get Measure (audit instance)
-        $measure_id = $request->get('control');
+        $measure = Measure::find((int) $request->get('control'));
 
-        // May save document to assigned measure only, unless seeing all data
-        abort_if(
-            !Auth::user()->seesAllData() &&
-            ! (DB::table('measure_user')
-                    ->where('measure_id', $measure_id)
-                    ->where('user_id', Auth::user()->id)
-                    ->exists()
-                ||
-                DB::table('measure_user_group')
-                    ->join('user_user_group', 'measure_user_group.user_group_id', '=', 'user_user_group.user_group_id')
-                    ->where('measure_user_group.measure_id', $measure_id)
-                    ->where('user_user_group.user_id', Auth::user()->id)
-                    ->exists()),
-            Response::HTTP_FORBIDDEN,
-            '403 Forbidden'
-        );
+        abort_if($measure === null, Response::HTTP_NOT_FOUND, '404 Not Found');
+
+        abort_if(! $measure->canEditDocuments(), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         // Calculate file hash
         $hash = hash_file('sha256', $file->path());
@@ -213,7 +199,7 @@ class DocumentController extends Controller
 
         // Create new document record
         $doc = new Document();
-        $doc->measure_id = $measure_id;
+        $doc->measure_id = $measure->id;
         $doc->filename = $file->getClientOriginalName();
         $doc->mimetype = $file->getClientMimeType();
         $doc->size = $file->getSize();
@@ -273,14 +259,12 @@ class DocumentController extends Controller
                 );
         }
 
-        // May delete documents from the measures assigned directly or through
-        // a group when not yet realised, unless seeing all data
+        // Same rule as for adding a document; without its measure, a document
+        // may only be deleted by an administrator
+        $measure = Measure::find($document->measure_id);
+
         abort_if(
-            (!Auth::user()->seesAllData()) &&
-            ! (
-                Measure::isViewableBy(Auth::user(), $document->measure_id) &&
-                Measure::whereKey($document->measure_id)->whereNull('realisation_date')->exists()
-            ),
+            ! ($measure === null ? Auth::user()->isAdmin() : $measure->canEditDocuments()),
             Response::HTTP_FORBIDDEN,
             '403 Forbidden'
         );

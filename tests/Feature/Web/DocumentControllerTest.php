@@ -3,6 +3,7 @@
 use App\Models\Document;
 use App\Models\Measure;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 
 // 1x1 transparent PNG
 const PNG_PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -188,7 +189,7 @@ test('delete is forbidden to an auditee not assigned to the control', function (
 });
 
 test('delete is forbidden to an assigned auditee once the control is realised', function () {
-    $measure = Measure::factory()->done()->create();
+    $measure = Measure::factory()->done()->create(['status' => 2]);
     $document = storeDocument($measure, 'report.pdf', "%PDF-1.4\n%%EOF\n");
     $auditee = User::factory()->auditee()->create();
     $group = \App\Models\UserGroup::factory()->create();
@@ -255,4 +256,51 @@ test('check page shows the state of each stored file', function () {
         ->assertSee('>OK<', false)
         ->assertSee('MISSING')
         ->assertSee('HASH FAILS');
+});
+
+// Expected status by state of the control: to do, to validate, done
+dataset('evidence rules', [
+    'admin' => ['admin', false, [200, 200, 200], [200, 200, 200]],
+    'user' => ['user', false, [200, 200, 403], [200, 200, 403]],
+    'auditor' => ['auditor', false, [403, 403, 403], [403, 403, 403]],
+    'assigned auditor' => ['auditor', true, [200, 403, 403], [403, 403, 403]],
+    'auditee' => ['auditee', false, [403, 403, 403], [403, 403, 403]],
+    'assigned auditee' => ['auditee', true, [200, 403, 403], [200, 403, 403]],
+    'assigned API account' => ['apiUser', true, [403, 403, 403], [403, 403, 403]],
+]);
+
+test('evidence is added and deleted according to the role and the state of the control', function (
+    string $role,
+    bool $assigned,
+    array $add,
+    array $delete
+) {
+    $user = User::factory()->{$role}()->create();
+    $this->actingAs($user);
+
+    foreach ([0, 1, 2] as $status) {
+        $measure = Measure::factory()->create([
+            'status' => $status,
+            'realisation_date' => $status === 0 ? null : '2026-01-01',
+        ]);
+        if ($assigned) {
+            $measure->users()->attach($user->id);
+        }
+
+        $file = UploadedFile::fake()->createWithContent('evidence.txt', "added {$status}");
+        $this->post('/doc/store', ['control' => $measure->id, 'file' => $file])->assertStatus($add[$status]);
+        expect(Document::where('measure_id', $measure->id)->count())->toBe($add[$status] === 200 ? 1 : 0);
+
+        $document = storeDocument($measure, 'old.txt', "old {$status}");
+        $this->delete("/doc/delete/{$document->id}")->assertStatus($delete[$status]);
+        expect(Document::whereKey($document->id)->exists())->toBe($delete[$status] !== 200)
+            ->and(file_exists(storage_path('docs/' . $document->id)))->toBe($delete[$status] !== 200);
+    }
+})->with('evidence rules');
+
+test('evidence cannot be added to an unknown control', function () {
+    $file = UploadedFile::fake()->createWithContent('evidence.txt', 'content');
+
+    $this->actingAs($this->admin)->post('/doc/store', ['control' => 99999, 'file' => $file])->assertStatus(404);
+    expect(Document::count())->toBe(0);
 });

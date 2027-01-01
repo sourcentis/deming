@@ -145,6 +145,15 @@ class Measure extends Model
         return false;
     }
 
+    /**
+     * Evidence follows the rules of the page where the control is made or
+     * validated; only an administrator may change it once the control is done.
+     */
+    public function canEditDocuments(): bool
+    {
+        return Auth::user()->isAdmin() || $this->canMake() || $this->canValidate();
+    }
+
     public function clauses(int $id): Collection
     {
         return DB::table('controls')
